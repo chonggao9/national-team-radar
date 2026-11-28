@@ -3,3 +3,12 @@
 backups/*.db
 *.db-wal
 *.db-shm
+.env
+*.env
+*.pem
+*.key
+*secret*
+*credential*
+*password*
+deploy*.sh
+deploy*.ps1
