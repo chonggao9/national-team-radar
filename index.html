@@ -4,272 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>A股“国家队”资金全景监控与历史数据对比系统 (National Team Radar)</title>
-<style>
-  :root {
-    --bg-main: #0b0f17;
-    --bg-card: #131a27;
-    --bg-card-hover: #192234;
-    --border: #233047;
-    --text-main: #e6edf3;
-    --text-muted: #8b9bb4;
-    --up-red: #ff4d4f;
-    --down-green: #00e676;
-    --accent-blue: #3b82f6;
-    --accent-gold: #f59e0b;
-    --accent-purple: #a855f7;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: var(--bg-main);
-    color: var(--text-main);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-  /* 顶部固定状态栏：严格显示最新数据获取时间与数据库版本 */
-  .top-header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: rgba(13, 19, 30, 0.96);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border);
-    padding: 10px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-  }
-  .brand-area { display: flex; align-items: center; gap: 14px; }
-  .brand-title { font-size: 17px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
-  .badge-resonance {
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-weight: 600;
-    font-size: 12px;
-    background: rgba(245, 158, 11, 0.15);
-    border: 1px solid rgba(245, 158, 11, 0.45);
-    color: #fbbf24;
-  }
-  .status-area { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-  .fetch-time-box {
-    background: #172133;
-    border: 1px solid #2b3b57;
-    padding: 5px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .fetch-time-highlight { color: #38bdf8; font-weight: 700; font-family: Consolas, monospace; font-size: 13px; }
-  .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--down-green); display: inline-block; box-shadow: 0 0 8px var(--down-green); }
-  .btn {
-    background: var(--accent-blue);
-    color: #fff;
-    border: none;
-    padding: 6px 13px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 12px;
-    transition: all 0.15s;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .btn:hover { filter: brightness(1.12); }
-  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-  .btn-gold { background: var(--accent-gold); color: #111; }
-  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
-  .btn-outline:hover { background: var(--bg-card-hover); border-color: var(--accent-blue); }
-
-  /* 顶部第二行：全市场各大板块(上证/深证/创业板/科创/北证)当日成交额与汇总横条 */
-  .market-turnover-bar {
-    position: sticky;
-    top: 53px;
-    z-index: 95;
-    background: linear-gradient(90deg, #0f172a 0%, #162033 50%, #0f172a 100%);
-    border-bottom: 1px solid var(--border);
-    padding: 8px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .mkt-items-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-  .mkt-pill {
-    background: #131c2e;
-    border: 1px solid #26354f;
-    border-radius: 6px;
-    padding: 4px 11px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-  }
-  .mkt-pill-total {
-    background: rgba(245, 158, 11, 0.14);
-    border: 1px solid rgba(245, 158, 11, 0.5);
-    padding: 5px 13px;
-  }
-  .mkt-name { color: #94a3b8; font-weight: 600; }
-  .mkt-val { font-family: Consolas, monospace; font-weight: 700; font-size: 13.5px; color: #fff; }
-  .mkt-val-gold { font-family: Consolas, monospace; font-weight: 800; font-size: 15px; color: #fbbf24; }
-  .mkt-diff { font-family: Consolas, monospace; font-size: 11.5px; }
-
-  /* 主体左右分栏布局：左侧6大功能导航列 + 右侧主内容区 */
-  .app-body {
-    display: flex;
-    min-height: calc(100vh - 102px);
-    align-items: stretch;
-  }
-  .left-sidebar {
-    width: 245px;
-    flex-shrink: 0;
-    background: #0e1420;
-    border-right: 1px solid var(--border);
-    padding: 14px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    position: sticky;
-    top: 102px;
-    height: calc(100vh - 102px);
-    overflow-y: auto;
-  }
-  .sidebar-group-title {
-    font-size: 11px;
-    color: #64748b;
-    font-weight: 700;
-    padding: 4px 10px;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-  }
-  .nav-tab {
-    padding: 11px 13px;
-    cursor: pointer;
-    color: var(--text-muted);
-    font-weight: 600;
-    border-radius: 7px;
-    border-left: 3px solid transparent;
-    transition: all 0.15s;
-    font-size: 12.8px;
-    line-height: 1.35;
-  }
-  .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.03); }
-  .nav-tab.active {
-    color: #38bdf8;
-    border-left-color: #38bdf8;
-    background: rgba(56, 189, 248, 0.1);
-  }
-
-  .container {
-    flex: 1;
-    min-width: 0;
-    padding: 16px 20px 40px;
-  }
-  .tab-pane { display: none; }
-  .tab-pane.active { display: block; }
-
-  /* KPI 与按指数归集卡片 */
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .kpi-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px 15px;
-  }
-  .kpi-label { color: var(--text-muted); font-size: 12px; margin-bottom: 4px; }
-  .kpi-val { font-size: 20px; font-weight: 700; font-family: Consolas, monospace; }
-  .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
-
-  .section-box {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px 16px;
-    margin-bottom: 16px;
-  }
-  .section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
-  }
-  .section-title { font-size: 14px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
-
-  /* 表格样式 */
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { padding: 8px 10px; border-bottom: 1px solid #1e293b; text-align: left; white-space: nowrap; }
-  th { background: #172030; color: #94a3b8; font-weight: 600; position: sticky; top: 0; }
-  tr:hover td { background: var(--bg-card-hover); }
-  .num { text-align: right; font-family: Consolas, monospace; }
-  .up { color: var(--up-red); font-weight: 600; }
-  .down { color: var(--down-green); font-weight: 600; }
-  .tag {
-    display: inline-block;
-    padding: 2px 7px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .tag-fire { background: rgba(255, 77, 79, 0.16); color: #ff7875; border: 1px solid rgba(255,77,79,0.35); }
-  .tag-warn { background: rgba(0, 230, 118, 0.14); color: #00e676; border: 1px solid rgba(0,230,118,0.35); }
-  .tag-calm { background: rgba(148, 163, 184, 0.12); color: #94a3b8; }
-  .tag-core { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); margin-left: 4px; }
-
-  /* 表单控件 */
-  select, input[type="text"], input[type="number"], input[type="date"] {
-    background: #0f1623;
-    border: 1px solid var(--border);
-    color: var(--text-main);
-    padding: 5px 10px;
-    border-radius: 5px;
-    font-size: 12.5px;
-  }
-
-  /* Toast 通知 */
-  #toast-box {
-    position: fixed;
-    bottom: 22px;
-    right: 22px;
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .toast {
-    background: #1e293b;
-    border-left: 4px solid #38bdf8;
-    color: #fff;
-    padding: 10px 16px;
-    border-radius: 6px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-    font-size: 12.5px;
-  }
-
-  /* 图表画布区 */
-  canvas { width: 100%; background: #0d131f; border: 1px solid var(--border); border-radius: 6px; display: block; }
-  .wrap-text { white-space: normal; min-width: 220px; max-width: 420px; line-height: 1.45; }
-</style>
+<link rel="stylesheet" href="/static/css/radar.css">
 </head>
 <body>
 
@@ -305,7 +40,7 @@
   </div>
 </div>
 
-<!-- 弹窗/抽屉面板：全市场各板块历史成交额查询与跨日对比 (100%只读本地库 market_turnover_daily) -->
+<!-- 抽屉面板：全市场各板块历史成交额查询与跨日对比 (100%只读本地库 market_turnover_daily) -->
 <div id="market-turnover-modal" style="display:none; background:#111827; border-bottom:2px solid #fbbf24; padding:16px 22px;">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
     <div>
@@ -328,13 +63,9 @@
     </div>
   </div>
 
-  <!-- 跨日对比卡片 -->
   <div class="kpi-grid" id="mkt-cmp-cards" style="margin-bottom:12px;"></div>
-
-  <!-- 历史每日全市场成交额 + 国家队ETF成交额占比趋势图 -->
   <canvas id="canvas-mkt-turnover" height="210" style="margin-bottom:12px;"></canvas>
 
-  <!-- 历史每日成交额对比明细表 -->
   <div class="table-wrap" style="max-height:310px; overflow-y:auto;">
     <table id="tbl-mkt-turnover-his">
       <thead>
@@ -380,1657 +111,452 @@
     </div>
   </aside>
 
-<main class="container">
+  <main class="container">
 
-  <!-- ==================== 页签 0（默认首屏）：一图读懂国家队流入流出可视化简报 ==================== -->
-  <section id="tab-brief" class="tab-pane active">
-    <!-- 第一排：5大标准周期横向一目了然卡片（点击任意一张直接切换下方整页简报） -->
-    <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div style="font-size:14px; font-weight:700; color:#fff;">
-        👇 第一步：点击下方任意【时间周期卡片】（或自选日期），一键切换整页可视化流入流出报告：
-      </div>
-      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-        <span style="color:var(--text-muted); font-size:12px;">自定义区间:</span>
-        <input type="date" id="brief-start-date" value="2026-10-30">
-        <span>➔</span>
-        <input type="date" id="brief-end-date" value="2026-11-27">
-        <button class="btn" onclick="loadVisualBrief(document.getElementById('brief-start-date').value, document.getElementById('brief-end-date').value, false)">🔍 查看此区间简报</button>
-        <button class="btn" style="background:#8b5cf6;" onclick="loadVisualBrief(document.getElementById('brief-start-date').value, document.getElementById('brief-end-date').value, true)">⚡ 刷新最新数据并更新简报</button>
-      </div>
-    </div>
-
-    <div class="kpi-grid" id="brief-period-cards" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom:16px;"></div>
-
-    <!-- 第二排：大白话核心结论大横幅 (4句话直接说清来龙去脉) -->
-    <div id="brief-hero-box" class="section-box" style="background:linear-gradient(135deg, #131c2e 0%, #1a2742 100%); border:1px solid #38bdf8; padding:18px 20px;">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
-        <div>
-          <span id="brief-dir-badge" class="tag tag-fire" style="font-size:13px; padding:4px 10px; margin-right:10px;">正在加载...</span>
-          <span id="brief-headline" style="font-size:18px; font-weight:800; color:#fff;">正在从本地数据库生成可视化简报...</span>
+    <!-- ==================== 模块 1（默认首屏）：一图读懂国家队流入流出可视化简报 ==================== -->
+    <section id="tab-brief" class="tab-pane active">
+      <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="font-size:14px; font-weight:700; color:#fff;">
+          👇 第一步：点击下方任意【时间周期卡片】（或自选日期），一键切换整页可视化流入流出报告：
         </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-gold" onclick="downloadReportFile('md')">⬇️ 导出 Markdown 报告</button>
-          <button class="btn" style="background:#10b981;" onclick="downloadReportFile('csv')">📊 导出 Excel 明细 (.csv)</button>
-        </div>
-      </div>
-      <div id="brief-bullets" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap:10px; font-size:13.5px; line-height:1.6;"></div>
-    </div>
-
-    <!-- 第三排：左图（区间逐日资金流入流出柱状图 + 累计净流向曲线） + 右图（各板块吸金/失血横向温度计） -->
-    <div style="display:grid; grid-template-columns: 1.35fr 1fr; gap:16px; margin-bottom:16px;">
-      <div class="section-box" style="margin-bottom:0;">
-        <div class="section-header">
-          <div class="section-title">📈 区间逐日国家队资金进出轨迹 (红柱=当日净买入 | 绿柱=当日净赎回 | 金线=区间累计净流入)</div>
-        </div>
-        <canvas id="canvas-brief-daily" height="270"></canvas>
-      </div>
-
-      <div class="section-box" style="margin-bottom:0;">
-        <div class="section-header">
-          <div class="section-title">🧭 钱去哪了？各挂钩指数板块净流入/流出横向对比</div>
-        </div>
-        <div id="brief-sector-bars" style="display:flex; flex-direction:column; gap:10px; padding-top:4px;"></div>
-      </div>
-    </div>
-
-    <!-- 第四排：左红榜（国家队加仓买入 TOP 8 能量条） + 右绿榜（国家队赎回卖出 TOP 8 能量条） -->
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
-      <div class="section-box" style="border-top: 3px solid var(--up-red);">
-        <div class="section-header">
-          <div class="section-title" style="color:#ff7875;">🔥 区间【净买入 / 护盘加仓】主力榜单 TOP 8 (真金白银份额增长)</div>
-        </div>
-        <div id="brief-top-inflow" style="display:flex; flex-direction:column; gap:10px;"></div>
-      </div>
-
-      <div class="section-box" style="border-top: 3px solid var(--down-green);">
-        <div class="section-header">
-          <div class="section-title" style="color:#00e676;">⚠️ 区间【净赎回 / 高位止盈】撤退榜单 TOP 8 (场内份额缩减)</div>
-        </div>
-        <div id="brief-top-outflow" style="display:flex; flex-direction:column; gap:10px;"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 页签 1：实时雷达与三因子信号看板 ==================== -->
-  <section id="tab-radar" class="tab-pane">
-    <div class="kpi-grid" id="radar-kpi-grid"></div>
-
-    <!-- 借鉴 GitHub wwww1998/national-team-etf-flow：按挂钩指数归集视图 -->
-    <div class="section-box">
-      <div class="section-header">
-        <div class="section-title">📊 按挂钩指数归集资金流向 (剥离价格波动后的纯场内份额申赎 + 2025年末峰值/2026.6末赎回潮对比)</div>
-        <div style="font-size:12px; color:var(--text-muted);">
-          数据获取依据：交易所每日场内流通总份额 $\Delta S_t \times \text{均价}$ | 红色正数=净申购(流入) / 绿色负数=净赎回(流出)
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table id="tbl-index-summary">
-          <thead>
-            <tr>
-              <th>挂钩指数归集</th>
-              <th class="num">包含ETF数</th>
-              <th class="num">当前场内总规模(亿)</th>
-              <th class="num">当日成交额(亿)</th>
-              <th class="num">当日份额净申赎额(亿)</th>
-              <th class="num">盘中大单主力净额(亿)</th>
-              <th class="num">2025年末峰值份额(亿份)</th>
-              <th class="num">2026.6末大赎回后份额(亿份)</th>
-              <th class="num">当前最新总份额(亿份)</th>
-              <th class="num">相比2026.6末回补幅度</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- 43只国家队ETF完整明细表 -->
-    <div class="section-box">
-      <div class="section-header">
-        <div class="section-title">🎯 国家队御用 43 只 ETF 全景监控明细 (汇金24只宽基 + 汇金10只专项行业 + 国新/诚通9只定制央企ETF)</div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <select id="filter-group" onchange="renderEtfTable()">
-            <option value="ALL">全部梯队分组 (43只)</option>
-            <option value="CORE9">★ 汇金9大核心宽基风向标</option>
-            <option value="1_汇金宽基_沪深300">1_汇金宽基_沪深300 (4只)</option>
-            <option value="1_汇金宽基_上证50/180">1_汇金宽基_上证50/180 (4只)</option>
-            <option value="1_汇金宽基_中证500/800">1_汇金宽基_中证500/800 (5只)</option>
-            <option value="1_汇金宽基_中证1000">1_汇金宽基_中证1000 (4只)</option>
-            <option value="1_汇金宽基_双创成长">1_汇金宽基_双创成长 (7只)</option>
-            <option value="2_汇金专项_行业与跨境">2_汇金专项_行业与跨境 (10只)</option>
-            <option value="3_国新诚通_定制央企ETF">3_国新诚通_定制央企ETF (9只)</option>
-          </select>
-          <input type="text" id="filter-kw" placeholder="搜代码/名称/汇金..." oninput="renderEtfTable()">
-          <button class="btn btn-outline" onclick="copyWatchlistCodes()">📋 一键复制当前列表代码</button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table id="tbl-etf-list">
-          <thead>
-            <tr>
-              <th>代码</th>
-              <th>ETF名称</th>
-              <th>所属梯队</th>
-              <th class="num">最新价</th>
-              <th class="num">涨跌幅</th>
-              <th class="num">成交额(亿)</th>
-              <th class="num">量比</th>
-              <th class="num">当前总份额(亿份)</th>
-              <th class="num">当前总规模(亿)</th>
-              <th class="num">日份额变化(亿份)</th>
-              <th class="num">日估算申赎净额(亿)</th>
-              <th class="num">盘中大单净流入(亿)</th>
-              <th class="num">三因子分</th>
-              <th>国家队信号判读</th>
-              <th class="num">2025末汇金占比</th>
-              <th class="num">较2025末份额变动</th>
-              <th class="num">较2026.6末份额变动</th>
-              <th>数据获取时间 & 来源</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 页签 2：跨期数据对比中心 (Diff Engine) ==================== -->
-  <section id="tab-compare" class="tab-pane">
-    <div class="section-box">
-      <div class="section-header">
-        <div class="section-title">⚖️ 跨期份额与真实申赎资金流对比引擎 (100%基于本地数据库历史时间序列)</div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-          <span>基准日期 T1:</span>
-          <input type="date" id="cmp-start-date" value="2025-12-31">
-          <span>对比日期 T2:</span>
-          <input type="date" id="cmp-end-date" value="2026-06-30">
-          <button class="btn" onclick="runComparison()">🔍 立即对比</button>
-          <button class="btn" style="background:#10b981;color:#fff;" onclick="generateAndShowReport(false)">📄 生成当前区间流入流出报告 (MD/CSV)</button>
-          <button class="btn" style="background:#8b5cf6;color:#fff;" onclick="generateAndShowReport(true)">⚡ 先刷新最新数据再生成报告</button>
-          <button class="btn btn-gold" onclick="setQuickCompare('2025-12-31', '2026-06-30')">🔥 2025末峰值 vs 2026.6末(汇金大赎回实锤)</button>
-          <button class="btn btn-outline" onclick="setQuickCompare('2026-06-30', '2026-09-30')">📈 2026.6末 vs 2026三季报末(Q3回补)</button>
-          <button class="btn btn-outline" onclick="setQuickCompare('2026-06-30', '')">🚀 2026.6末 vs 最新交易日(下半年总回补)</button>
-          <button class="btn btn-outline" onclick="setQuickCompareOffset(20)">近20个交易日对比</button>
-          <button class="btn btn-outline" onclick="setQuickCompareOffset(5)">近5个交易日对比</button>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <span style="color:var(--text-muted); font-size:12px;">自定义区间:</span>
+          <input type="date" id="brief-start-date" value="2026-10-30">
+          <span>➔</span>
+          <input type="date" id="brief-end-date" value="2026-11-27">
+          <button class="btn" onclick="loadVisualBrief(document.getElementById('brief-start-date').value, document.getElementById('brief-end-date').value, false)">🔍 查看此区间简报</button>
+          <button class="btn" style="background:#8b5cf6;" onclick="loadVisualBrief(document.getElementById('brief-start-date').value, document.getElementById('brief-end-date').value, true)">⚡ 刷新最新数据并更新简报</button>
         </div>
       </div>
 
-      <div class="kpi-grid" id="cmp-kpi-grid" style="margin-top:10px;"></div>
+      <div class="kpi-grid" id="brief-period-cards" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom:16px;"></div>
 
-      <!-- 跨期对比柱状可视化 -->
-      <div id="report-preview-box" style="display:none; background:#0d1422; border:1px solid #38bdf8; border-radius:8px; padding:14px; margin:12px 0;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
+      <div id="brief-hero-box" class="section-box" style="background:linear-gradient(135deg, #131c2e 0%, #1a2742 100%); border:1px solid #38bdf8; padding:18px 20px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
           <div>
-            <strong style="color:#38bdf8; font-size:14px;">📄 国家队区间资金流入流出深度报告已生成并自动落盘</strong>
-            <span id="report-saved-path" style="font-size:11.5px; color:var(--text-muted); margin-left:10px; font-family:Consolas,monospace;"></span>
+            <span id="brief-dir-badge" class="tag tag-fire" style="font-size:13px; padding:4px 10px; margin-right:10px;">正在加载...</span>
+            <span id="brief-headline" style="font-size:18px; font-weight:800; color:#fff;">正在从本地数据库生成可视化简报...</span>
           </div>
           <div style="display:flex; gap:8px;">
-            <button class="btn" onclick="copyReportMarkdown()">📋 一键复制报告全文 (Markdown)</button>
-            <button class="btn btn-gold" onclick="downloadReportFile('md')">⬇️ 下载 Markdown 报告 (.md)</button>
-            <button class="btn" style="background:#10b981;" onclick="downloadReportFile('csv')">📊 下载 Excel 明细表 (.csv)</button>
-            <button class="btn btn-outline" onclick="document.getElementById('report-preview-box').style.display='none'">✖ 关闭预览</button>
+            <button class="btn btn-gold" onclick="downloadReportFile('md')">⬇️ 导出 Markdown 报告</button>
+            <button class="btn" style="background:#10b981;" onclick="downloadReportFile('csv')">📊 导出 Excel 明细 (.csv)</button>
           </div>
         </div>
-        <textarea id="report-md-textarea" readonly style="width:100%; height:360px; background:#080c14; color:#e2e8f0; border:1px solid var(--border); border-radius:6px; padding:12px; font-family:Consolas,'Microsoft YaHei',monospace; font-size:12.5px; line-height:1.55; resize:vertical;"></textarea>
-      </div>
-      <div style="margin: 12px 0;">
-        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">📊 各挂钩指数区间净申赎金额对比图 (亿元，正红=区间净申购流入，负绿=区间净赎回流出)</div>
-        <canvas id="canvas-compare-bar" height="220"></canvas>
+        <div id="brief-bullets" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap:10px; font-size:13.5px; line-height:1.6;"></div>
       </div>
 
-      <!-- 按指数归集跨期对比表 -->
-      <div class="table-wrap" style="margin-bottom:16px;">
-        <table id="tbl-cmp-index">
-          <thead>
-            <tr>
-              <th>挂钩指数分组</th>
-              <th class="num">ETF数量</th>
-              <th class="num">T1 期初总份额(亿份)</th>
-              <th class="num">T2 期末总份额(亿份)</th>
-              <th class="num">区间份额净增减(亿份)</th>
-              <th class="num">区间份额变动率(%)</th>
-              <th class="num">T1 期初总规模(亿)</th>
-              <th class="num">T2 期末总规模(亿)</th>
-              <th class="num">区间规模净增减(亿)</th>
-              <th class="num">区间估算净申赎资金(亿元)</th>
-              <th class="num">区间累计成交额(亿)</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
+      <div style="display:grid; grid-template-columns: 1.35fr 1fr; gap:16px; margin-bottom:16px;">
+        <div class="section-box" style="margin-bottom:0;">
+          <div class="section-header">
+            <div class="section-title">📈 区间逐日国家队资金进出轨迹 (红柱=当日净买入 | 绿柱=当日净赎回 | 金线=区间累计净流入)</div>
+          </div>
+          <canvas id="canvas-brief-daily" height="270"></canvas>
+        </div>
 
-      <!-- 43只ETF跨期逐一对比明细表 -->
-      <div class="table-wrap">
-        <table id="tbl-cmp-items">
-          <thead>
-            <tr>
-              <th>代码</th>
-              <th>ETF名称</th>
-              <th>挂钩指数</th>
-              <th>T1 日期</th>
-              <th>T2 日期</th>
-              <th class="num">T1 收盘价</th>
-              <th class="num">T2 收盘价</th>
-              <th class="num">区间涨跌幅</th>
-              <th class="num">T1 份额(亿份)</th>
-              <th class="num">T2 份额(亿份)</th>
-              <th class="num">区间份额增减(亿份)</th>
-              <th class="num">份额变动比例(%)</th>
-              <th class="num">区间估算净申赎资金(亿元)</th>
-              <th class="num">2025末汇金持仓占比</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 页签 3：单ETF历史回溯 & K线申赎对齐图 ==================== -->
-  <section id="tab-history" class="tab-pane">
-    <div class="section-box">
-      <div class="section-header">
-        <div class="section-title">📈 单只 ETF 历史价格 K 线与国家队每日份额净申赎对齐图 (借鉴 GitHub wwww1998 架构)</div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <span>选择国家队 ETF:</span>
-          <select id="sel-history-code" onchange="loadEtfHistory()"></select>
-          <span>回溯天数:</span>
-          <select id="sel-history-limit" onchange="loadEtfHistory()">
-            <option value="60">近 60 个记录日</option>
-            <option value="120">近 120 个记录日</option>
-            <option value="260" selected>近 260 个记录日 (含2025年末峰值&6月赎回锚点)</option>
-          </select>
-          <button class="btn" onclick="loadEtfHistory()">刷新查询本地库</button>
+        <div class="section-box" style="margin-bottom:0;">
+          <div class="section-header">
+            <div class="section-title">🧭 钱去哪了？各挂钩指数板块净流入/流出横向对比</div>
+          </div>
+          <div id="brief-sector-bars" style="display:flex; flex-direction:column; gap:10px; padding-top:4px;"></div>
         </div>
       </div>
 
-      <div id="history-etf-banner" style="background:#172133; padding:10px 14px; border-radius:6px; margin-bottom:12px; font-size:12.5px;"></div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+        <div class="section-box" style="border-top: 3px solid var(--up-red);">
+          <div class="section-header">
+            <div class="section-title" style="color:#ff7875;">🔥 区间【净买入 / 护盘加仓】主力榜单 TOP 8 (真金白银份额增长)</div>
+          </div>
+          <div id="brief-top-inflow" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
 
-      <!-- 上部：价格与场内总份额双轴走势图；下部：每日申赎净流入柱状图 -->
-      <canvas id="canvas-history-chart" height="340" style="margin-bottom:14px;"></canvas>
-
-      <div class="table-wrap">
-        <table id="tbl-etf-history">
-          <thead>
-            <tr>
-              <th>交易日期</th>
-              <th class="num">开盘</th>
-              <th class="num">收盘</th>
-              <th class="num">最高</th>
-              <th class="num">最低</th>
-              <th class="num">涨跌幅</th>
-              <th class="num">成交额(亿)</th>
-              <th class="num">量比</th>
-              <th class="num">场内总份额(亿份)</th>
-              <th class="num">场内总规模(亿元)</th>
-              <th class="num">单日份额净增减(亿份)</th>
-              <th class="num">单日估算申赎净流入(亿元)</th>
-              <th class="num">三因子评分</th>
-              <th>国家队信号</th>
-              <th>数据来源 & 质量状态</th>
-              <th>入库获取时间 (fetched_at)</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 页签 4：国家队全梯队季度底牌与股东词典 ==================== -->
-  <section id="tab-quarterly" class="tab-pane">
-    <div class="section-box">
-      <div class="section-header">
-        <div class="section-title">🏛️ A股“国家队”全梯队 (狭义国家队 / 国新诚通 / 大基金 / 社保养老 / 险资 / 公募) 跨季度量化资金流向总表</div>
-        <div style="font-size:12px; color:var(--text-muted);">
-          解决“非ETF国家队(国新/大基金/社保/险资)直投个股盲区”——基于 2025Q4、2026Q2(半年报)、2026Q3(三季报) 法定披露数据
+        <div class="section-box" style="border-top: 3px solid var(--down-green);">
+          <div class="section-header">
+            <div class="section-title" style="color:#00e676;">⚠️ 区间【净赎回 / 高位止盈】撤退榜单 TOP 8 (场内份额缩减)</div>
+          </div>
+          <div id="brief-top-outflow" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
       </div>
-      <div class="table-wrap">
-        <table id="tbl-quarterly-matrix">
-          <thead>
-            <tr>
-              <th>梯队归属</th>
-              <th>机构主体</th>
-              <th>2025年末 (2025Q4) 存量规模</th>
-              <th>2026半年报 (2026Q2) 规模与动向</th>
-              <th>2026三季报 (2026Q3) 最新存量规模</th>
-              <th>2026Q3 单季资金净流入/流出实锤量化</th>
-              <th>核心重仓标的与2026Q3增减持股数明细</th>
-              <th>操盘手法与属性界定</th>
-              <th>F10/Choice标准股东检索词(点击复制)</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ==================== 页签 5：数据质量审计与异常重抓中心 ==================== -->
-  <section id="tab-audit" class="tab-pane">
-    <div class="kpi-grid" id="audit-kpi-grid"></div>
+    <!-- ==================== 模块 2：实时雷达与三因子信号看板 ==================== -->
+    <section id="tab-radar" class="tab-pane">
+      <div class="kpi-grid" id="radar-kpi-grid"></div>
 
-    <!-- 工具箱 1：精细化重新获取 & 强制切换数据源 & 手工校准 -->
-    <div class="section-box">
-      <div class="section-header">
-        <div class="section-title">🛠️ 数据异常排查、强制换源重新获取 (Re-fetch) 与手工校准工具箱</div>
+      <div class="section-box">
+        <div class="section-header">
+          <div class="section-title">📊 按挂钩指数归集资金流向 (剥离价格波动后的纯场内份额申赎 + 2025年末峰值/2026.6末赎回潮对比)</div>
+          <div style="font-size:12px; color:var(--text-muted);">
+            数据获取依据：交易所每日场内流通总份额 ΔS × 均价 | 红色正数=净申购(流入) / 绿色负数=净赎回(流出)
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-index-summary">
+            <thead>
+              <tr>
+                <th>挂钩指数归集</th>
+                <th class="num">包含ETF数</th>
+                <th class="num">当前场内总规模(亿)</th>
+                <th class="num">当日成交额(亿)</th>
+                <th class="num">当日份额净申赎额(亿)</th>
+                <th class="num">盘中大单主力净额(亿)</th>
+                <th class="num">2025年末峰值份额(亿份)</th>
+                <th class="num">2026.6末大赎回后份额(亿份)</th>
+                <th class="num">当前最新总份额(亿份)</th>
+                <th class="num">相比2026.6末回补幅度</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap:16px;">
-        <!-- 左卡：重新获取 -->
-        <div style="background:#0f1623; border:1px solid var(--border); padding:14px; border-radius:8px;">
-          <div style="font-weight:700; color:#38bdf8; margin-bottom:8px;">🔄 武器 1：指定 ETF / 指定数据源强制重新获取并存库</div>
-          <div style="display:flex; flex-direction:column; gap:8px;">
+
+      <div class="section-box">
+        <div class="section-header">
+          <div class="section-title">🎯 国家队御用 43 只 ETF 全景监控明细 (汇金24只宽基 + 汇金10只专项行业 + 国新/诚通9只定制央企ETF)</div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="filter-group" onchange="renderEtfTable()">
+              <option value="ALL">全部梯队分组 (43只)</option>
+              <option value="CORE9">★ 汇金9大核心宽基风向标</option>
+              <option value="1_汇金宽基_沪深300">1_汇金宽基_沪深300 (4只)</option>
+              <option value="1_汇金宽基_上证50/180">1_汇金宽基_上证50/180 (4只)</option>
+              <option value="1_汇金宽基_中证500/800">1_汇金宽基_中证500/800 (5只)</option>
+              <option value="1_汇金宽基_中证1000">1_汇金宽基_中证1000 (4只)</option>
+              <option value="1_汇金宽基_双创成长">1_汇金宽基_双创成长 (7只)</option>
+              <option value="2_汇金专项_行业与跨境">2_汇金专项_行业与跨境 (10只)</option>
+              <option value="3_国新诚通_定制央企ETF">3_国新诚通_定制央企ETF (9只)</option>
+            </select>
+            <input type="text" id="filter-kw" placeholder="搜代码/名称/汇金..." oninput="renderEtfTable()">
+            <button class="btn btn-outline" onclick="copyWatchlistCodes()">📋 一键复制当前列表代码</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-etf-list">
+            <thead>
+              <tr>
+                <th>代码</th>
+                <th>ETF名称</th>
+                <th>所属梯队</th>
+                <th class="num">最新价</th>
+                <th class="num">涨跌幅</th>
+                <th class="num">成交额(亿)</th>
+                <th class="num">量比</th>
+                <th class="num">当前总份额(亿份)</th>
+                <th class="num">当前总规模(亿)</th>
+                <th class="num">日份额变化(亿份)</th>
+                <th class="num">日估算申赎净额(亿)</th>
+                <th class="num">盘中大单净流入(亿)</th>
+                <th class="num">三因子分</th>
+                <th>国家队信号判读</th>
+                <th class="num">2025末汇金占比</th>
+                <th class="num">较2025末份额变动</th>
+                <th class="num">较2026.6末份额变动</th>
+                <th>数据获取时间 & 来源</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模块 3：跨期数据对比中心 (Diff Engine) ==================== -->
+    <section id="tab-compare" class="tab-pane">
+      <div class="section-box">
+        <div class="section-header">
+          <div class="section-title">⚖️ 跨期份额与真实申赎资金流对比引擎 (100%基于本地数据库历史时间序列)</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <span>基准日期 T1:</span>
+            <input type="date" id="cmp-start-date" value="2025-12-31">
+            <span>对比日期 T2:</span>
+            <input type="date" id="cmp-end-date" value="2026-06-30">
+            <button class="btn" onclick="runComparison()">🔍 立即对比</button>
+            <button class="btn" style="background:#10b981;color:#fff;" onclick="generateAndShowReport(false)">📄 生成当前区间流入流出报告 (MD/CSV)</button>
+            <button class="btn" style="background:#8b5cf6;color:#fff;" onclick="generateAndShowReport(true)">⚡ 先刷新最新数据再生成报告</button>
+            <button class="btn btn-gold" onclick="setQuickCompare('2025-12-31', '2026-06-30')">🔥 2025末峰值 vs 2026.6末(汇金大赎回实锤)</button>
+            <button class="btn btn-outline" onclick="setQuickCompare('2026-06-30', '2026-09-30')">📈 2026.6末 vs 2026三季报末(Q3回补)</button>
+            <button class="btn btn-outline" onclick="setQuickCompare('2026-06-30', '')">🚀 2026.6末 vs 最新交易日(下半年总回补)</button>
+            <button class="btn btn-outline" onclick="setQuickCompareOffset(20)">近20个交易日对比</button>
+            <button class="btn btn-outline" onclick="setQuickCompareOffset(5)">近5个交易日对比</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="cmp-kpi-grid" style="margin-top:10px;"></div>
+
+        <div id="report-preview-box" style="display:none; background:#0d1422; border:1px solid #38bdf8; border-radius:8px; padding:14px; margin:12px 0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
             <div>
-              <label>目标 ETF 代码 (留空代表全部43只，多只用逗号分隔如 510300,159915):</label>
-              <input type="text" id="refetch-codes" placeholder="留空=全部43只国家队ETF" style="width:100%; margin-top:4px;">
+              <strong style="color:#38bdf8; font-size:14px;">📄 国家队区间资金流入流出深度报告已生成并自动落盘</strong>
+              <span id="report-saved-path" style="font-size:11.5px; color:var(--text-muted); margin-left:10px; font-family:Consolas,monospace;"></span>
             </div>
             <div style="display:flex; gap:8px;">
-              <div style="flex:1;">
-                <label>重抓时间范围:</label>
-                <select id="refetch-scope" style="width:100%; margin-top:4px;">
-                  <option value="realtime">仅最新实时行情与场内份额</option>
-                  <option value="history_30">重抓近 35 天历史日线与份额</option>
-                  <option value="history_260">重抓近 260 天全量历史与法定锚点</option>
-                </select>
-              </div>
-              <div style="flex:1;">
-                <label>强制指定数据源:</label>
-                <select id="refetch-source" style="width:100%; margin-top:4px;">
-                  <option value="auto">自动主备切换 (默认优先东财)</option>
-                  <option value="eastmoney">强制使用【东方财富主源】</option>
-                  <option value="tencent">强制使用【腾讯财经备源】</option>
-                </select>
-              </div>
+              <button class="btn" onclick="copyReportMarkdown()">📋 一键复制报告全文 (Markdown)</button>
+              <button class="btn btn-gold" onclick="downloadReportFile('md')">⬇️ 下载 Markdown 报告 (.md)</button>
+              <button class="btn" style="background:#10b981;" onclick="downloadReportFile('csv')">📊 下载 Excel 明细表 (.csv)</button>
+              <button class="btn btn-outline" onclick="document.getElementById('report-preview-box').style.display='none'">✖ 关闭预览</button>
             </div>
-            <label style="font-size:12px; color:var(--text-muted);">
-              <input type="checkbox" id="refetch-overwrite"> 允许覆盖已被人工锁定 (MANUAL_LOCKED) 的校准记录
-            </label>
-            <button class="btn" onclick="executeRefetch()">🚀 立即执行重新获取并写入数据库</button>
           </div>
+          <textarea id="report-md-textarea" readonly style="width:100%; height:360px; background:#080c14; color:#e2e8f0; border:1px solid var(--border); border-radius:6px; padding:12px; font-family:Consolas,'Microsoft YaHei',monospace; font-size:12.5px; line-height:1.55; resize:vertical;"></textarea>
         </div>
 
-        <!-- 中卡：双源实时对账体检 -->
-        <div style="background:#0f1623; border:1px solid var(--border); padding:14px; border-radius:8px;">
-          <div style="font-weight:700; color:#fbbf24; margin-bottom:8px;">🔍 武器 2：主备双源 (东方财富 vs 腾讯财经) 实时交叉对账体检</div>
-          <p style="color:var(--text-muted); font-size:12px; margin-bottom:10px;">
-            当您怀疑某只 ETF 今日价格、成交额或场内总份额不准时，点击下方按钮同时并发请求两大财经源，逐只比对偏差率并查看原始 JSON 报文，同时提供上交所/深交所官网直达核对链接。
-          </p>
-          <button class="btn btn-gold" onclick="executeCrossCheck()" id="btn-cross-check">⚡ 立即运行 43 只 ETF 双源实时逐项对账</button>
-          <div id="cross-check-summary" style="margin-top:10px; font-size:12px; color:#38bdf8;"></div>
+        <div style="margin: 12px 0;">
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">📊 各挂钩指数区间净申赎金额对比图 (亿元，正红=区间净申购流入，负绿=区间净赎回流出)</div>
+          <canvas id="canvas-compare-bar" height="220"></canvas>
         </div>
 
-        <!-- 右卡：手工校准加锁 & 数据库快照回滚 -->
-        <div style="background:#0f1623; border:1px solid var(--border); padding:14px; border-radius:8px;">
-          <div style="font-weight:700; color:#a855f7; margin-bottom:8px;">🔒 武器 3：单日份额手工校准加锁 & 数据库快照一键回滚</div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-            <input type="text" id="fix-code" placeholder="代码 如510300" style="width:105px;">
-            <input type="date" id="fix-date" value="2026-11-27" style="width:130px;">
-            <input type="number" step="0.01" id="fix-shares" placeholder="精确份额(亿份)" style="width:120px;">
-            <input type="number" step="0.001" id="fix-price" placeholder="收盘价(选填)" style="width:105px;">
-            <button class="btn" onclick="executeManualFix()">💾 校准并锁定</button>
-          </div>
-          <div style="border-top:1px solid var(--border); padding-top:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <select id="sel-backup-file" style="flex:1;"></select>
-            <button class="btn btn-outline" onclick="createSnapshotNow()">➕ 新建备份</button>
-            <button class="btn btn-outline" style="border-color:var(--up-red); color:var(--up-red);" onclick="executeRollback()">⏪ 一键回滚至此备份</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 双源实时对账结果表 -->
-    <div class="section-box" id="box-cross-check-result" style="display:none;">
-      <div class="section-header">
-        <div class="section-title">⚖️ 东方财富(主源) vs 腾讯财经(备源) 43只 ETF 实时逐项对账表</div>
-      </div>
-      <div class="table-wrap">
-        <table id="tbl-cross-check">
-          <thead>
-            <tr>
-              <th>代码</th>
-              <th>ETF名称</th>
-              <th class="num">东财最新价</th>
-              <th class="num">腾讯最新价</th>
-              <th class="num">价格偏差(%)</th>
-              <th class="num">东财总份额(亿份)</th>
-              <th class="num">腾讯总份额(亿份)</th>
-              <th class="num">份额偏差(%)</th>
-              <th class="num">东财成交额(亿)</th>
-              <th class="num">腾讯成交额(亿)</th>
-              <th>对账结论</th>
-              <th>官方交易所与原始JSON核对</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- 同步流水日志与异常审计日志 -->
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
-      <div class="section-box">
-        <div class="section-header"><div class="section-title">📜 最近数据采集落库流水日志 (sync_logs)</div></div>
-        <div class="table-wrap">
-          <table id="tbl-sync-logs">
+        <div class="table-wrap" style="margin-bottom:16px;">
+          <table id="tbl-cmp-index">
             <thead>
-              <tr><th>ID</th><th>完成时间</th><th>类型</th><th>使用数据源</th><th>状态</th><th class="num">成功/告警/失败</th><th class="num">耗时(ms)</th><th>详情</th></tr>
+              <tr>
+                <th>挂钩指数分组</th>
+                <th class="num">ETF数量</th>
+                <th class="num">T1 期初总份额(亿份)</th>
+                <th class="num">T2 期末总份额(亿份)</th>
+                <th class="num">区间份额净增减(亿份)</th>
+                <th class="num">区间份额变动率(%)</th>
+                <th class="num">T1 期初总规模(亿)</th>
+                <th class="num">T2 期末总规模(亿)</th>
+                <th class="num">区间规模净增减(亿)</th>
+                <th class="num">区间估算净申赎资金(亿元)</th>
+                <th class="num">区间累计成交额(亿)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <table id="tbl-cmp-items">
+            <thead>
+              <tr>
+                <th>代码</th>
+                <th>ETF名称</th>
+                <th>挂钩指数</th>
+                <th>T1 日期</th>
+                <th>T2 日期</th>
+                <th class="num">T1 收盘价</th>
+                <th class="num">T2 收盘价</th>
+                <th class="num">区间涨跌幅</th>
+                <th class="num">T1 份额(亿份)</th>
+                <th class="num">T2 份额(亿份)</th>
+                <th class="num">区间份额增减(亿份)</th>
+                <th class="num">份额变动比例(%)</th>
+                <th class="num">区间估算净申赎资金(亿元)</th>
+                <th class="num">2025末汇金持仓占比</th>
+              </tr>
             </thead>
             <tbody></tbody>
           </table>
         </div>
       </div>
+    </section>
+
+    <!-- ==================== 模块 4：单ETF历史回溯 & K线申赎对齐图 ==================== -->
+    <section id="tab-history" class="tab-pane">
       <div class="section-box">
-        <div class="section-header"><div class="section-title">🛡️ 入库前校验告警与手工校准审计台账 (data_audit_logs)</div></div>
+        <div class="section-header">
+          <div class="section-title">📈 单只 ETF 历史价格 K 线与国家队每日份额净申赎对齐图</div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span>选择国家队 ETF:</span>
+            <select id="sel-history-code" onchange="loadEtfHistory()"></select>
+            <span>回溯天数:</span>
+            <select id="sel-history-limit" onchange="loadEtfHistory()">
+              <option value="60">近 60 个记录日</option>
+              <option value="120">近 120 个记录日</option>
+              <option value="260" selected>近 260 个记录日 (含2025年末峰值&6月赎回锚点)</option>
+            </select>
+            <button class="btn" onclick="loadEtfHistory()">刷新查询本地库</button>
+          </div>
+        </div>
+
+        <div id="history-etf-banner" style="background:#172133; padding:10px 14px; border-radius:6px; margin-bottom:12px; font-size:12.5px;"></div>
+        <canvas id="canvas-history-chart" height="340" style="margin-bottom:14px;"></canvas>
+
         <div class="table-wrap">
-          <table id="tbl-audit-logs">
+          <table id="tbl-etf-history">
             <thead>
-              <tr><th>时间</th><th>代码</th><th>交易日</th><th>审计类型</th><th>级别</th><th>数值摘要</th><th>校验说明</th></tr>
+              <tr>
+                <th>交易日期</th>
+                <th class="num">开盘</th>
+                <th class="num">收盘</th>
+                <th class="num">最高</th>
+                <th class="num">最低</th>
+                <th class="num">涨跌幅</th>
+                <th class="num">成交额(亿)</th>
+                <th class="num">量比</th>
+                <th class="num">场内总份额(亿份)</th>
+                <th class="num">场内总规模(亿元)</th>
+                <th class="num">单日份额净增减(亿份)</th>
+                <th class="num">单日估算申赎净流入(亿元)</th>
+                <th class="num">三因子评分</th>
+                <th>国家队信号</th>
+                <th>数据来源 & 质量状态</th>
+                <th>入库获取时间 (fetched_at)</th>
+              </tr>
             </thead>
             <tbody></tbody>
           </table>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-</main>
+    <!-- ==================== 模块 5：国家队全梯队季度底牌与股东词典 ==================== -->
+    <section id="tab-quarterly" class="tab-pane">
+      <div class="section-box">
+        <div class="section-header">
+          <div class="section-title">🏛️ A股“国家队”全梯队 (狭义国家队 / 国新诚通 / 大基金 / 社保养老 / 险资 / 公募) 跨季度量化资金流向总表</div>
+          <div style="font-size:12px; color:var(--text-muted);">
+            解决“非ETF国家队(国新/大基金/社保/险资)直投个股盲区”——基于 2025Q4、2026Q2(半年报)、2026Q3(三季报) 法定披露数据
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-quarterly-matrix">
+            <thead>
+              <tr>
+                <th>梯队归属</th>
+                <th>机构主体</th>
+                <th>2025年末 (2025Q4) 存量规模</th>
+                <th>2026半年报 (2026Q2) 规模与动向</th>
+                <th>2026三季报 (2026Q3) 最新存量规模</th>
+                <th>2026Q3 单季资金净流入/流出实锤量化</th>
+                <th>核心重仓标的与2026Q3增减持股数明细</th>
+                <th>操盘手法与属性界定</th>
+                <th>F10/Choice标准股东检索词(点击复制)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模块 6：数据质量审计与异常重抓中心 ==================== -->
+    <section id="tab-audit" class="tab-pane">
+      <div class="kpi-grid" id="audit-kpi-grid"></div>
+
+      <div class="section-box">
+        <div class="section-header">
+          <div class="section-title">🛠️ 数据异常排查、强制换源重新获取 (Re-fetch) 与手工校准工具箱</div>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap:16px;">
+          <div style="background:#0f1623; border:1px solid var(--border); padding:14px; border-radius:8px;">
+            <div style="font-weight:700; color:#38bdf8; margin-bottom:8px;">🔄 武器 1：指定 ETF / 指定数据源强制重新获取并存库</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div>
+                <label>目标 ETF 代码 (留空代表全部43只，多只用逗号分隔如 510300,159915):</label>
+                <input type="text" id="refetch-codes" placeholder="留空=全部43只国家队ETF" style="width:100%; margin-top:4px;">
+              </div>
+              <div style="display:flex; gap:8px;">
+                <div style="flex:1;">
+                  <label>重抓时间范围:</label>
+                  <select id="refetch-scope" style="width:100%; margin-top:4px;">
+                    <option value="realtime">仅最新实时行情与场内份额</option>
+                    <option value="history_30">重抓近 35 天历史日线与份额</option>
+                    <option value="history_260">重抓近 260 天全量历史与法定锚点</option>
+                  </select>
+                </div>
+                <div style="flex:1;">
+                  <label>强制指定数据源:</label>
+                  <select id="refetch-source" style="width:100%; margin-top:4px;">
+                    <option value="auto">自动主备切换 (默认优先东财)</option>
+                    <option value="eastmoney">强制使用【东方财富主源】</option>
+                    <option value="tencent">强制使用【腾讯财经备源】</option>
+                  </select>
+                </div>
+              </div>
+              <label style="font-size:12px; color:var(--text-muted);">
+                <input type="checkbox" id="refetch-overwrite"> 允许覆盖已被人工锁定 (MANUAL_LOCKED) 的校准记录
+              </label>
+              <button class="btn" onclick="executeRefetch()">🚀 立即执行重新获取并写入数据库</button>
+            </div>
+          </div>
+
+          <div style="background:#0f1623; border:1px solid var(--border); padding:14px; border-radius:8px;">
+            <div style="font-weight:700; color:#fbbf24; margin-bottom:8px;">🔍 武器 2：主备双源 (东方财富 vs 腾讯财经) 实时交叉对账体检</div>
+            <p style="color:var(--text-muted); font-size:12px; margin-bottom:10px;">
+              当您怀疑某只 ETF 今日价格、成交额或场内总份额不准时，点击下方按钮同时并发请求两大财经源，逐只比对偏差率并持久化对账结果，同时提供官方F10直达核对链接。
+            </p>
+            <button class="btn btn-gold" onclick="executeCrossCheck()" id="btn-cross-check">⚡ 立即运行 43 只 ETF 双源实时逐项对账</button>
+            <div id="cross-check-summary" style="margin-top:10px; font-size:12px; color:#38bdf8;"></div>
+          </div>
+
+          <div style="background:#0f1623; border:1px solid var(--border); padding:14px; border-radius:8px;">
+            <div style="font-weight:700; color:#a855f7; margin-bottom:8px;">🔒 武器 3：单日份额手工校准加锁 & 数据库快照一键回滚</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+              <input type="text" id="fix-code" placeholder="代码 如510300" style="width:105px;">
+              <input type="date" id="fix-date" value="2026-11-27" style="width:130px;">
+              <input type="number" step="0.01" id="fix-shares" placeholder="精确份额(亿份)" style="width:120px;">
+              <input type="number" step="0.001" id="fix-price" placeholder="收盘价(选填)" style="width:105px;">
+              <button class="btn" onclick="executeManualFix()">💾 校准并锁定</button>
+            </div>
+            <div style="border-top:1px solid var(--border); padding-top:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <select id="sel-backup-file" style="flex:1;"></select>
+              <button class="btn btn-outline" onclick="createSnapshotNow()">➕ 新建备份</button>
+              <button class="btn btn-outline" style="border-color:var(--up-red); color:var(--up-red);" onclick="executeRollback()">⏪ 一键回滚至此备份</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-box" id="box-cross-check-result" style="display:none;">
+        <div class="section-header">
+          <div class="section-title">⚖️ 东方财富(主源) vs 腾讯财经(备源) 43只 ETF 实时逐项对账表</div>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-cross-check">
+            <thead>
+              <tr>
+                <th>代码</th>
+                <th>ETF名称</th>
+                <th class="num">东财最新价</th>
+                <th class="num">腾讯最新价</th>
+                <th class="num">价格偏差(%)</th>
+                <th class="num">东财总份额(亿份)</th>
+                <th class="num">腾讯总份额(亿份)</th>
+                <th class="num">份额偏差(%)</th>
+                <th class="num">东财成交额(亿)</th>
+                <th class="num">腾讯成交额(亿)</th>
+                <th>对账结论</th>
+                <th>官方交易所与F10核对</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+        <div class="section-box">
+          <div class="section-header"><div class="section-title">📜 最近数据采集落库流水日志 (sync_logs)</div></div>
+          <div class="table-wrap">
+            <table id="tbl-sync-logs">
+              <thead>
+                <tr><th>ID</th><th>完成时间</th><th>类型</th><th>使用数据源</th><th>状态</th><th class="num">成功/告警/失败</th><th class="num">耗时(ms)</th><th>详情</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="section-box">
+          <div class="section-header"><div class="section-title">🛡️ 入库前校验告警与手工校准审计台账 (data_audit_logs)</div></div>
+          <div class="table-wrap">
+            <table id="tbl-audit-logs">
+              <thead>
+                <tr><th>时间</th><th>代码</th><th>交易日</th><th>审计类型</th><th>级别</th><th>数值摘要</th><th>校验说明</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
 </div>
 
 <div id="toast-box"></div>
 
-<script>
-let G_OVERVIEW = null;
-let G_CURRENT_VERSION = 0;
-let G_LAST_REPORT = null;
-
-async function generateAndShowReport(syncFirst = false) {
-  const d1 = document.getElementById("cmp-start-date").value;
-  const d2 = document.getElementById("cmp-end-date").value;
-  showToast(syncFirst ? "⏳ 正在先获取最新数据入库，随后从数据库生成区间资金流向报告..." : "⏳ 正在从本地数据库生成区间资金流入流出深度报告...");
-  const resp = await fetch(`/api/report?start_date=${encodeURIComponent(d1)}&end_date=${encodeURIComponent(d2)}&sync_first=${syncFirst ? '1' : '0'}`);
-  const res = await resp.json();
-  if (!res.ok) {
-    showToast("❌ 报告生成失败: " + (res.error || ""), "#ff4d4f");
-    return;
-  }
-  G_LAST_REPORT = res;
-  if (syncFirst) {
-    await loadOverviewFromDb(true);
-    await runComparison();
-  }
-  document.getElementById("report-preview-box").style.display = "block";
-  document.getElementById("report-saved-path").textContent = `已自动保存至: ${res.saved_md_path}`;
-  document.getElementById("report-md-textarea").value = res.markdown;
-  showToast(`✅ 已生成【${res.start_date} ➔ ${res.end_date}】国家队流入流出报告并保存至 reports/ 目录！`);
-}
-
-function copyReportMarkdown() {
-  if (!G_LAST_REPORT) return;
-  navigator.clipboard.writeText(G_LAST_REPORT.markdown);
-  showToast("📋 报告全文已复制到剪贴板！");
-}
-
-function downloadReportFile(ext) {
-  if (!G_LAST_REPORT) return;
-  const content = ext === "csv" ? "\uFEFF" + G_LAST_REPORT.csv : G_LAST_REPORT.markdown;
-  const mime = ext === "csv" ? "text/csv;charset=utf-8" : "text/markdown;charset=utf-8";
-  const fname = `国家队资金流向报告_${G_LAST_REPORT.start_date}_至_${G_LAST_REPORT.end_date}.${ext}`;
-  const blob = new Blob([content], {type: mime});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = fname;
-  a.click();
-}
-
-function showToast(msg, color = "#38bdf8") {
-  const box = document.getElementById("toast-box");
-  const el = document.createElement("div");
-  el.className = "toast";
-  el.style.borderLeftColor = color;
-  el.innerHTML = msg;
-  box.appendChild(el);
-  setTimeout(() => el.remove(), 4200);
-}
-
-function fmtNum(v, digits = 2, plus = false) {
-  const n = Number(v || 0);
-  const s = n.toFixed(digits);
-  return (plus && n > 0) ? "+" + s : s;
-}
-
-function colorCls(v) {
-  const n = Number(v || 0);
-  if (n > 0.0001) return "up";
-  if (n < -0.0001) return "down";
-  return "";
-}
-
-function switchTab(tabId, el) {
-  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
-  document.getElementById(tabId).classList.add("active");
-  if (el) el.classList.add("active");
-
-  if (tabId === "tab-brief") loadVisualBrief(document.getElementById("brief-start-date").value, document.getElementById("brief-end-date").value, false);
-  if (tabId === "tab-compare") runComparison();
-  if (tabId === "tab-history") loadEtfHistory();
-  if (tabId === "tab-quarterly") loadQuarterlyMatrix();
-  if (tabId === "tab-audit") loadAuditStatus();
-}
-
-// ============================================================================
-// 0. 首屏【一图读懂：国家队流入流出可视化简报】渲染逻辑
-// ============================================================================
-let G_ACTIVE_PERIOD_KEY = "20d";
-
-async function loadVisualBrief(startDate = "20", endDate = "", syncFirst = false, periodKey = "") {
-  try {
-    if (periodKey) G_ACTIVE_PERIOD_KEY = periodKey;
-    const resp = await fetch(`/api/report?start_date=${encodeURIComponent(startDate)}&end_date=${encodeURIComponent(endDate)}&sync_first=${syncFirst ? '1' : '0'}`);
-    const res = await resp.json();
-    if (!res.ok) return;
-    G_LAST_REPORT = res;
-
-    document.getElementById("brief-start-date").value = res.start_date;
-    document.getElementById("brief-end-date").value = res.end_date;
-
-    // 1. 渲染顶部 5 大时间窗口一键切换卡片
-    const cardsBox = document.getElementById("brief-period-cards");
-    cardsBox.innerHTML = (res.multi_periods || []).map(p => {
-      const isSelected = (p.start_date === res.start_date && p.end_date === res.end_date);
-      const borderStyle = isSelected ? "border:2px solid #38bdf8; background:#19253a;" : "cursor:pointer;";
-      const tagText = p.total_flow_yi > 20 ? "🔥 净买入加仓" : (p.total_flow_yi < -20 ? "⚠️ 净赎回撤退" : "💤 锁仓观望");
-      const tagClass = p.total_flow_yi > 20 ? "tag-fire" : (p.total_flow_yi < -20 ? "tag-warn" : "tag-calm");
-      return `
-        <div class="kpi-card" style="${borderStyle}" onclick="loadVisualBrief('${p.start_date}', '${p.end_date}', false, '${p.key}')">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <span style="font-weight:700; color:#fff; font-size:13px;">${p.title}</span>
-            <span class="tag ${tagClass}">${tagText}</span>
-          </div>
-          <div class="kpi-val ${colorCls(p.total_flow_yi)}" style="font-size:21px;">
-            ${fmtNum(p.total_flow_yi, 2, true)} <span style="font-size:12px;">亿元</span>
-          </div>
-          <div class="kpi-sub" style="color:#cbd5e1;">
-            折算纯国家队: <b class="${colorCls(p.nt_flow_yi)}">${fmtNum(p.nt_flow_yi, 2, true)}亿</b> | 份额: ${fmtNum(p.share_diff_yi, 1, true)}亿份
-          </div>
-          <div class="kpi-sub" style="font-family:Consolas,monospace;">${p.sub}</div>
-        </div>
-      `;
-    }).join("");
-
-    // 2. 渲染大白话结论大横幅
-    const pb = res.plain_brief || {};
-    const badge = document.getElementById("brief-dir-badge");
-    badge.textContent = pb.direction_tag || "区间定性";
-    badge.className = "tag " + (pb.direction_color === "up" ? "tag-fire" : (pb.direction_color === "down" ? "tag-warn" : "tag-calm"));
-    document.getElementById("brief-headline").textContent = pb.headline || res.verdict;
-
-    document.getElementById("brief-bullets").innerHTML = `
-      <div style="background:rgba(15,23,42,0.65); padding:10px 14px; border-radius:6px; border-left:3px solid #38bdf8;">
-        <div style="color:#38bdf8; font-weight:700; font-size:12px;">① 总体真金白银流向（剥离股价涨跌）</div>
-        <div>${pb.bullet_1_total || ''}</div>
-      </div>
-      <div style="background:rgba(15,23,42,0.65); padding:10px 14px; border-radius:6px; border-left:3px solid #fbbf24;">
-        <div style="color:#fbbf24; font-weight:700; font-size:12px;">② 板块结构主攻与撤退方向</div>
-        <div>${pb.bullet_2_sector || ''}</div>
-      </div>
-      <div style="background:rgba(15,23,42,0.65); padding:10px 14px; border-radius:6px; border-left:3px solid #ff4d4f;">
-        <div style="color:#ff7875; font-weight:700; font-size:12px;">③ 头号加仓吸金王</div>
-        <div>${pb.bullet_3_top_buy || ''}</div>
-      </div>
-      <div style="background:rgba(15,23,42,0.65); padding:10px 14px; border-radius:6px; border-left:3px solid #00e676;">
-        <div style="color:#00e676; font-weight:700; font-size:12px;">④ 头号赎回止盈王</div>
-        <div>${pb.bullet_4_top_sell || ''}</div>
-      </div>
-    `;
-
-    // 3. 画左图：区间逐日资金流入流出柱状图 + 累计净流入曲线
-    drawBriefDailyChart(res.daily_series || []);
-
-    // 4. 画右图：各板块吸金/失血横向进度条
-    const idxList = res.index_agg || [];
-    const maxIdxFlow = Math.max(10, ...idxList.map(i => Math.abs(i.period_est_flow_yi)));
-    document.getElementById("brief-sector-bars").innerHTML = idxList.map(ag => {
-      const val = ag.period_est_flow_yi;
-      const pctW = Math.min(100, Math.round(Math.abs(val) / maxIdxFlow * 100));
-      const barColor = val >= 0 ? "linear-gradient(90deg, rgba(255,77,79,0.25), #ff4d4f)" : "linear-gradient(90deg, rgba(0,230,118,0.25), #00e676)";
-      return `
-        <div style="background:#0f1623; border:1px solid #1e293b; border-radius:6px; padding:8px 12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-            <div>
-              <strong style="color:#fff; font-size:13px;">${ag.index_group}</strong>
-              <span style="color:var(--text-muted); font-size:11.5px; margin-left:6px;">(${ag.count}只ETF | 份额 ${fmtNum(ag.share_diff_yi, 1, true)}亿份 / ${fmtNum(ag.share_diff_pct, 1, true)}%)</span>
-            </div>
-            <div class="num ${colorCls(val)}" style="font-size:14px; font-weight:700;">
-              ${fmtNum(val, 2, true)} 亿元
-            </div>
-          </div>
-          <div style="height:8px; background:#1e293b; border-radius:4px; overflow:hidden;">
-            <div style="width:${pctW}%; height:100%; background:${barColor}; border-radius:4px;"></div>
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    // 5. 渲染底部红绿双榜 (TOP 8 净买入 vs TOP 8 净赎回)
-    const topIn = (res.top_inflow || []).slice(0, 8);
-    const maxIn = Math.max(1, ...topIn.map(i => Math.abs(i.period_est_flow_yi)));
-    document.getElementById("brief-top-inflow").innerHTML = topIn.length ? topIn.map((it, idx) => {
-      const wPct = Math.min(100, Math.round(Math.abs(it.period_est_flow_yi) / maxIn * 100));
-      return `
-        <div style="background:#0f1623; border:1px solid #1e293b; border-radius:6px; padding:8px 12px; cursor:pointer;" onclick="jumpToEtfHistory('${it.code}')">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <div>
-              <span class="tag tag-fire" style="margin-right:6px;">TOP ${idx + 1}</span>
-              <strong>${it.code} ${it.name}</strong>
-              <span style="color:var(--text-muted); font-size:11.5px; margin-left:6px;">[汇金基准占比 ${it.huijin_ratio_pct}%]</span>
-            </div>
-            <div class="num up" style="font-size:14px;">
-              +${fmtNum(it.period_est_flow_yi, 2)} 亿元 <span style="font-size:11.5px; color:#94a3b8;">(+${fmtNum(it.share_diff_yi, 2)}亿份 / +${fmtNum(it.share_diff_pct, 1)}%)</span>
-            </div>
-          </div>
-          <div style="height:6px; background:#1e293b; border-radius:3px; overflow:hidden;">
-            <div style="width:${wPct}%; height:100%; background:#ff4d4f;"></div>
-          </div>
-        </div>
-      `;
-    }).join("") : `<div style="color:var(--text-muted); padding:20px; text-align:center;">该区间内无净申购流入的 ETF</div>`;
-
-    const topOut = (res.top_outflow || []).slice(0, 8);
-    const maxOut = Math.max(1, ...topOut.map(i => Math.abs(i.period_est_flow_yi)));
-    document.getElementById("brief-top-outflow").innerHTML = topOut.length ? topOut.map((it, idx) => {
-      const wPct = Math.min(100, Math.round(Math.abs(it.period_est_flow_yi) / maxOut * 100));
-      return `
-        <div style="background:#0f1623; border:1px solid #1e293b; border-radius:6px; padding:8px 12px; cursor:pointer;" onclick="jumpToEtfHistory('${it.code}')">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <div>
-              <span class="tag tag-warn" style="margin-right:6px;">TOP ${idx + 1}</span>
-              <strong>${it.code} ${it.name}</strong>
-              <span style="color:var(--text-muted); font-size:11.5px; margin-left:6px;">[汇金基准占比 ${it.huijin_ratio_pct}%]</span>
-            </div>
-            <div class="num down" style="font-size:14px;">
-              ${fmtNum(it.period_est_flow_yi, 2)} 亿元 <span style="font-size:11.5px; color:#94a3b8;">(${fmtNum(it.share_diff_yi, 2)}亿份 / ${fmtNum(it.share_diff_pct, 1)}%)</span>
-            </div>
-          </div>
-          <div style="height:6px; background:#1e293b; border-radius:3px; overflow:hidden;">
-            <div style="width:${wPct}%; height:100%; background:#00e676;"></div>
-          </div>
-        </div>
-      `;
-    }).join("") : `<div style="color:var(--text-muted); padding:20px; text-align:center;">该区间内无净赎回流出的 ETF</div>`;
-
-  } catch (e) {
-    console.error(e);
-  }
-}
-
-function drawBriefDailyChart(series) {
-  const canvas = document.getElementById("canvas-brief-daily");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const dpr = window.devicePixelRatio || 1;
-  const w = canvas.clientWidth || 720;
-  const h = 270;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, w, h);
-
-  if (!series || series.length < 2) return;
-  const padL = 58, padR = 62, padT = 28, padB = 28;
-  const plotW = w - padL - padR;
-  const plotH = h - padT - padB;
-  const midY = padT + plotH / 2;
-
-  const maxDaily = Math.max(5, ...series.map(s => Math.abs(s.daily_flow_yi)));
-  const cumVals = series.map(s => s.cum_flow_yi);
-  const minCum = Math.min(0, ...cumVals);
-  const maxCum = Math.max(10, ...cumVals);
-  const cumSpan = Math.max(10, maxCum - minCum);
-
-  // 边框与零轴
-  ctx.strokeStyle = "#1e293b";
-  ctx.strokeRect(padL, padT, plotW, plotH);
-  ctx.strokeStyle = "#334155";
-  ctx.beginPath();
-  ctx.moveTo(padL, midY);
-  ctx.lineTo(padL + plotW, midY);
-  ctx.stroke();
-
-  // 图例
-  ctx.font = "bold 11.5px Microsoft YaHei";
-  ctx.fillStyle = "#ff4d4f";
-  ctx.fillText("■ 单日净申购(买)", padL + 8, 18);
-  ctx.fillStyle = "#00e676";
-  ctx.fillText("■ 单日净赎回(卖)", padL + 115, 18);
-  ctx.fillStyle = "#fbbf24";
-  ctx.fillText("━ 区间累计净流入曲线(右轴)", padL + 225, 18);
-
-  // 1. 画每日净申赎红绿柱
-  const bw = Math.max(2.5, plotW / series.length * 0.62);
-  series.forEach((s, i) => {
-    const x = padL + (i / (series.length - 1)) * plotW - bw / 2;
-    const bh = (Math.abs(s.daily_flow_yi) / maxDaily) * (plotH / 2 - 10);
-    ctx.fillStyle = s.daily_flow_yi >= 0 ? "rgba(255, 77, 79, 0.85)" : "rgba(0, 230, 118, 0.85)";
-    ctx.fillRect(x, s.daily_flow_yi >= 0 ? (midY - bh) : midY, bw, Math.max(1.5, bh));
-  });
-
-  // 2. 画区间累计净流入金色曲线
-  ctx.strokeStyle = "#fbbf24";
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  series.forEach((s, i) => {
-    const x = padL + (i / (series.length - 1)) * plotW;
-    const y = padT + plotH - ((s.cum_flow_yi - minCum) / cumSpan) * (plotH - 16) - 8;
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
-
-  // 左右轴刻度与日期
-  ctx.font = "11px Consolas";
-  ctx.fillStyle = "#94a3b8";
-  ctx.textAlign = "right";
-  ctx.fillText("+" + maxDaily.toFixed(0) + "亿", padL - 5, padT + 12);
-  ctx.fillText("0", padL - 5, midY + 4);
-  ctx.fillText("-" + maxDaily.toFixed(0) + "亿", padL - 5, padT + plotH);
-
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#fbbf24";
-  ctx.fillText((maxCum > 0 ? "+" : "") + maxCum.toFixed(0) + "亿", padL + plotW + 5, padT + 12);
-  ctx.fillText((minCum > 0 ? "+" : "") + minCum.toFixed(0) + "亿", padL + plotW + 5, padT + plotH);
-
-  ctx.fillStyle = "#94a3b8";
-  ctx.textAlign = "center";
-  const step = Math.max(1, Math.floor(series.length / 5));
-  for (let i = 0; i < series.length; i += step) {
-    const x = padL + (i / (series.length - 1)) * plotW;
-    ctx.fillText(series[i].trade_date.slice(5), x, h - 8);
-  }
-  ctx.fillText(series[series.length - 1].trade_date.slice(5), padL + plotW, h - 8);
-}
-
-// ============================================================================
-// 顶部状态栏更新 (精确显示最新数据获取时间 & 数据源 & 库版本号)
-// ============================================================================
-function updateTopStatusBar(meta) {
-  if (!meta) return;
-  G_CURRENT_VERSION = Number(meta.data_version || 1);
-  document.getElementById("last-fetch-time").textContent = meta.last_fetch_success_time || "--";
-  document.getElementById("meta-source-ver").textContent =
-    `(来源: ${meta.last_fetch_source || 'eastmoney'} | 状态: ${meta.last_fetch_status || 'OK'} | 库版本 #${G_CURRENT_VERSION})`;
-  document.getElementById("resonance-badge").textContent =
-    meta.resonance_label || "⚖️ 常态平衡";
-}
-
-// ============================================================================
-// 顶部第二行：全市场各板块(上证/深证/创业板/科创/北证)当日交易金额 + 汇总总额 + 历史对比
-// ============================================================================
-function renderTopMarketTurnoverBar(mb) {
-  const wrap = document.getElementById("mkt-turnover-pills");
-  if (!mb || !wrap) return;
-
-  function pillHtml(label, amt, diffYi, diffPct, idxPct, isTotal = false) {
-    const cls = diffYi >= 0 ? "up" : "down";
-    const idxHtml = (idxPct !== null && idxPct !== undefined)
-      ? `<span class="${colorCls(idxPct)}" style="font-size:11px;">(${fmtNum(idxPct, 2, true)}%)</span>`
-      : "";
-    return `
-      <div class="mkt-pill ${isTotal ? 'mkt-pill-total' : ''}">
-        <span class="mkt-name" style="${isTotal ? 'color:#fbbf24;font-weight:700;' : ''}">${label}</span>
-        <span class="${isTotal ? 'mkt-val-gold' : 'mkt-val'}">${fmtNum(amt, 2)}亿</span>
-        ${idxHtml}
-        <span class="mkt-diff ${cls}" title="较上一交易日 (${mb.prev_trade_date || '--'}) 成交额增减">
-          较昨 ${fmtNum(diffYi, 1, true)}亿(${fmtNum(diffPct, 1, true)}%)
-        </span>
-      </div>
-    `;
-  }
-
-  wrap.innerHTML = `
-    <span style="font-size:12px; color:#fbbf24; font-weight:700;">🔥 全市场成交额 (${mb.trade_date}):</span>
-    ${pillHtml("★ 沪深京汇总总额", mb.total_amount_yi, mb.total_diff_yi, mb.total_diff_pct, null, true)}
-    ${pillHtml("上证(沪市)", mb.sh_amount_yi, mb.sh_diff_yi, mb.sh_diff_pct, mb.sh_pct)}
-    ${pillHtml("深证(深市)", mb.sz_amount_yi, mb.sz_diff_yi, mb.sz_diff_pct, mb.sz_pct)}
-    ${pillHtml("创业板", mb.cyb_amount_yi, mb.cyb_diff_yi, mb.cyb_diff_pct, mb.cyb_pct)}
-    ${pillHtml("科创50", mb.kc_amount_yi, mb.kc_diff_yi, mb.kc_diff_pct, mb.kc_pct)}
-    ${pillHtml("北证50", mb.bj_amount_yi, mb.bj_diff_yi, mb.bj_diff_pct, mb.bj_pct)}
-    <span style="font-size:11.5px; color:var(--text-muted); font-family:Consolas,monospace;">
-      [5日均: ${fmtNum(mb.avg5_total_yi, 0)}亿 | 20日均: ${fmtNum(mb.avg20_total_yi, 0)}亿]
-    </span>
-  `;
-}
-
-function toggleMarketTurnoverModal() {
-  const modal = document.getElementById("market-turnover-modal");
-  if (modal.style.display === "none") {
-    modal.style.display = "block";
-    loadMarketTurnoverHistory();
-  } else {
-    modal.style.display = "none";
-  }
-}
-
-async function loadMarketTurnoverHistory() {
-  const days = document.getElementById("mkt-his-days").value || "60";
-  const d1 = document.getElementById("mkt-cmp-d1").value || "";
-  const d2 = document.getElementById("mkt-cmp-d2").value || "";
-  const resp = await fetch(`/api/market_turnover?days=${days}&d1=${encodeURIComponent(d1)}&d2=${encodeURIComponent(d2)}`);
-  const data = await resp.json();
-  if (!data.ok) return;
-
-  const cmp = data.comparison;
-  if (cmp) {
-    document.getElementById("mkt-cmp-d1").value = cmp.date1;
-    document.getElementById("mkt-cmp-d2").value = cmp.date2;
-    const items = [
-      {title: "★ 沪深京汇总总额对比", k: "total_amount_yi"},
-      {title: "上证(沪市)成交额对比", k: "sh_amount_yi"},
-      {title: "深证(深市)成交额对比", k: "sz_amount_yi"},
-      {title: "创业板成交额对比", k: "cyb_amount_yi"},
-      {title: "科创50成交额对比", k: "kc_amount_yi"},
-      {title: "沪深300成交额对比", k: "hs300_amount_yi"},
-    ];
-    document.getElementById("mkt-cmp-cards").innerHTML = items.map(it => {
-      const v1 = cmp[it.k + "_d1"];
-      const v2 = cmp[it.k + "_d2"];
-      const df = cmp[it.k + "_diff"];
-      const pc = cmp[it.k + "_pct"];
-      return `
-        <div class="kpi-card" style="padding:10px 13px;">
-          <div class="kpi-label">${it.title} (${cmp.date1} ➔ ${cmp.date2})</div>
-          <div class="kpi-val ${colorCls(df)}" style="font-size:17px;">
-            ${fmtNum(df, 2, true)} 亿 (${fmtNum(pc, 1, true)}%)
-          </div>
-          <div class="kpi-sub">${cmp.date1}: <b>${fmtNum(v1)}亿</b> ➔ ${cmp.date2}: <b>${fmtNum(v2)}亿</b></div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  const his = data.history || [];
-  drawMarketTurnoverChart([...his].reverse());
-
-  document.querySelector("#tbl-mkt-turnover-his tbody").innerHTML = his.map((r, idx) => {
-    const prev = his[idx + 1];
-    const diffTot = prev ? (r.total_amount_yi - prev.total_amount_yi) : 0;
-    return `
-      <tr>
-        <td><strong>${r.trade_date}</strong></td>
-        <td class="num"><strong style="color:#fbbf24; font-size:13.5px;">${fmtNum(r.total_amount_yi)}</strong></td>
-        <td class="num ${colorCls(diffTot)}">${fmtNum(diffTot, 2, true)}</td>
-        <td class="num">${fmtNum(r.sh_amount_yi)}</td>
-        <td class="num ${colorCls(r.sh_pct)}">${fmtNum(r.sh_pct, 2, true)}%</td>
-        <td class="num">${fmtNum(r.sz_amount_yi)}</td>
-        <td class="num ${colorCls(r.sz_pct)}">${fmtNum(r.sz_pct, 2, true)}%</td>
-        <td class="num"><strong>${fmtNum(r.cyb_amount_yi)}</strong></td>
-        <td class="num ${colorCls(r.cyb_pct)}">${fmtNum(r.cyb_pct, 2, true)}%</td>
-        <td class="num">${fmtNum(r.kc_amount_yi)}</td>
-        <td class="num">${fmtNum(r.bj_amount_yi)}</td>
-        <td class="num">${fmtNum(r.hs300_amount_yi)}</td>
-        <td class="num" style="color:#38bdf8;"><strong>${fmtNum(r.nt_etf_amount_yi)}</strong></td>
-        <td class="num" style="color:#38bdf8;">${fmtNum(r.nt_etf_ratio_pct, 2)}%</td>
-        <td class="num ${colorCls(r.nt_est_flow_yi)}"><strong>${fmtNum(r.nt_est_flow_yi, 2, true)}</strong></td>
-      </tr>
-    `;
-  }).join("");
-}
-
-function drawMarketTurnoverChart(series) {
-  const canvas = document.getElementById("canvas-mkt-turnover");
-  if (!canvas || !series || series.length < 2) return;
-  const ctx = canvas.getContext("2d");
-  const dpr = window.devicePixelRatio || 1;
-  const w = canvas.clientWidth || 1100;
-  const h = 210;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, w, h);
-
-  const padL = 62, padR = 62, padT = 28, padB = 26;
-  const plotW = w - padL - padR;
-  const plotH = h - padT - padB;
-  const maxTot = Math.max(1000, ...series.map(s => s.total_amount_yi)) * 1.05;
-
-  ctx.strokeStyle = "#1e293b";
-  ctx.strokeRect(padL, padT, plotW, plotH);
-
-  ctx.font = "bold 11.5px Microsoft YaHei";
-  ctx.fillStyle = "#3b82f6";
-  ctx.fillText("■ 上证(沪市)成交额", padL + 10, 18);
-  ctx.fillStyle = "#10b981";
-  ctx.fillText("■ 深证(含创业板)成交额", padL + 135, 18);
-  ctx.fillStyle = "#fbbf24";
-  ctx.fillText("━ 创业板成交额曲线", padL + 285, 18);
-
-  const bw = Math.max(3, plotW / series.length * 0.66);
-  series.forEach((s, i) => {
-    const x = padL + (i / (series.length - 1)) * plotW - bw / 2;
-    const shH = (s.sh_amount_yi / maxTot) * plotH;
-    const szH = (s.sz_amount_yi / maxTot) * plotH;
-    const ySz = padT + plotH - szH;
-    const ySh = ySz - shH;
-
-    ctx.fillStyle = "rgba(16, 185, 129, 0.78)";
-    ctx.fillRect(x, ySz, bw, szH);
-    ctx.fillStyle = "rgba(59, 130, 246, 0.85)";
-    ctx.fillRect(x, ySh, bw, shH);
-  });
-
-  // 创业板成交额金色折线
-  ctx.strokeStyle = "#fbbf24";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  series.forEach((s, i) => {
-    const x = padL + (i / (series.length - 1)) * plotW;
-    const y = padT + plotH - (s.cyb_amount_yi / maxTot) * plotH;
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
-
-  ctx.font = "11px Consolas";
-  ctx.fillStyle = "#94a3b8";
-  ctx.textAlign = "right";
-  ctx.fillText(maxTot.toFixed(0) + "亿", padL - 6, padT + 10);
-  ctx.fillText((maxTot / 2).toFixed(0) + "亿", padL - 6, padT + plotH / 2);
-  ctx.fillText("0", padL - 6, padT + plotH);
-
-  ctx.textAlign = "center";
-  const step = Math.max(1, Math.floor(series.length / 6));
-  for (let i = 0; i < series.length; i += step) {
-    const x = padL + (i / (series.length - 1)) * plotW;
-    ctx.fillText(series[i].trade_date.slice(5), x, h - 7);
-  }
-}
-
-// ============================================================================
-// 1. 从本地 SQLite 数据库加载全景数据 (100%只读本地库，绝不请求外部网)
-// ============================================================================
-async function loadOverviewFromDb(silent = false) {
-  try {
-    const resp = await fetch("/api/overview");
-    const data = await resp.json();
-    if (!data.ok) return;
-    G_OVERVIEW = data;
-    updateTopStatusBar(data.meta);
-    renderTopMarketTurnoverBar(data.market_bar);
-
-    // 渲染顶部 KPI
-    const k = data.kpi;
-    document.getElementById("radar-kpi-grid").innerHTML = `
-      <div class="kpi-card">
-        <div class="kpi-label">监控国家队御用 ETF 总数</div>
-        <div class="kpi-val">${k.etf_count} <span style="font-size:13px;font-weight:400;">只</span></div>
-        <div class="kpi-sub">汇金24宽基 + 10专项行业 + 9国新诚通</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">43只 ETF 当前场内总规模</div>
-        <div class="kpi-val">${fmtNum(k.total_mkt_cap_yi)} <span style="font-size:13px;">亿元</span></div>
-        <div class="kpi-sub">最新交易日: ${data.meta.latest_trade_date || '--'}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">当日合计成交额</div>
-        <div class="kpi-val">${fmtNum(k.total_amount_yi)} <span style="font-size:13px;">亿元</span></div>
-        <div class="kpi-sub">反映场内交投活跃度与承接力</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">当日场内份额估算净申赎 (Δ份额×均价)</div>
-        <div class="kpi-val ${colorCls(k.total_est_flow_yi)}">${fmtNum(k.total_est_flow_yi, 2, true)} <span style="font-size:13px;">亿元</span></div>
-        <div class="kpi-sub">一级市场真实申购(+) / 赎回(-)</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">当日盘中超大单/大单主力净流入</div>
-        <div class="kpi-val ${colorCls(k.total_main_inflow_yi)}">${fmtNum(k.total_main_inflow_yi, 2, true)} <span style="font-size:13px;">亿元</span></div>
-        <div class="kpi-sub">二级市场盘中主动买盘脉冲</div>
-      </div>
-    `;
-
-    // 渲染按挂钩指数归集表
-    const idxBody = document.querySelector("#tbl-index-summary tbody");
-    idxBody.innerHTML = data.index_summary.map(row => {
-      const diff26q2 = row.shares_now_yi - row.shares_2026q2_yi;
-      const pct26q2 = row.shares_2026q2_yi > 0 ? (diff26q2 / row.shares_2026q2_yi * 100) : 0;
-      return `
-        <tr>
-          <td><strong>${row.index_group}</strong></td>
-          <td class="num">${row.count} 只</td>
-          <td class="num"><strong>${fmtNum(row.total_mkt_cap_yi)}</strong></td>
-          <td class="num">${fmtNum(row.amount_yi)}</td>
-          <td class="num ${colorCls(row.est_flow_yi)}">${fmtNum(row.est_flow_yi, 2, true)}</td>
-          <td class="num ${colorCls(row.main_inflow_yi)}">${fmtNum(row.main_inflow_yi, 2, true)}</td>
-          <td class="num">${fmtNum(row.shares_2025q4_yi)}</td>
-          <td class="num">${fmtNum(row.shares_2026q2_yi)}</td>
-          <td class="num"><strong>${fmtNum(row.shares_now_yi)}</strong></td>
-          <td class="num ${colorCls(diff26q2)}">${fmtNum(diff26q2, 2, true)}亿份 (${fmtNum(pct26q2, 1, true)}%)</td>
-        </tr>
-      `;
-    }).join("");
-
-    // 填充单ETF历史选择器
-    const selCode = document.getElementById("sel-history-code");
-    if (selCode.options.length === 0) {
-      selCode.innerHTML = data.etfs.map(e =>
-        `<option value="${e.code}">${e.code} - ${e.name} (${e.holder_type})</option>`
-      ).join("");
-    }
-
-    renderEtfTable();
-    if (!silent) {
-      showToast(`✅ 已从本地数据库加载最新数据 (获取时间: ${data.meta.last_fetch_success_time})`);
-    }
-  } catch (err) {
-    showToast("❌ 读取本地库异常: " + err, "#ff4d4f");
-  }
-}
-
-function renderEtfTable() {
-  if (!G_OVERVIEW) return;
-  const grp = document.getElementById("filter-group").value;
-  const kw = (document.getElementById("filter-kw").value || "").trim().toLowerCase();
-
-  const filtered = G_OVERVIEW.etfs.filter(item => {
-    if (grp === "CORE9" && item.is_core_9 !== 1) return false;
-    if (grp !== "ALL" && grp !== "CORE9" && item.group_name !== grp) return false;
-    if (kw && !(item.code.toLowerCase().includes(kw) || item.name.toLowerCase().includes(kw) || (item.holder_type || "").toLowerCase().includes(kw))) {
-      return false;
-    }
-    return true;
-  });
-
-  const tbody = document.querySelector("#tbl-etf-list tbody");
-  tbody.innerHTML = filtered.map(e => {
-    const score = Number(e.signal_score || 50);
-    let tagCls = "tag-calm";
-    if (score >= 62) tagCls = "tag-fire";
-    else if (score <= 38) tagCls = "tag-warn";
-
-    const coreBadge = e.is_core_9 === 1 ? `<span class="tag tag-core">核心9</span>` : "";
-    return `
-      <tr>
-        <td><strong>${e.code}</strong></td>
-        <td><strong>${e.name}</strong>${coreBadge}</td>
-        <td style="color:var(--text-muted);">${e.group_name}</td>
-        <td class="num">${fmtNum(e.close, 3)}</td>
-        <td class="num ${colorCls(e.pct_chg)}">${fmtNum(e.pct_chg, 2, true)}%</td>
-        <td class="num">${fmtNum(e.amount_yi)}</td>
-        <td class="num ${e.vol_ratio >= 1.8 ? 'up' : ''}">${fmtNum(e.vol_ratio)}</td>
-        <td class="num"><strong>${fmtNum(e.total_shares_yi)}</strong></td>
-        <td class="num"><strong>${fmtNum(e.total_mkt_cap_yi)}</strong></td>
-        <td class="num ${colorCls(e.share_change_yi)}">${fmtNum(e.share_change_yi, 2, true)}</td>
-        <td class="num ${colorCls(e.est_flow_yi)}">${fmtNum(e.est_flow_yi, 2, true)}</td>
-        <td class="num ${colorCls(e.main_inflow_yi)}">${fmtNum(e.main_inflow_yi, 2, true)}</td>
-        <td class="num"><strong>${fmtNum(score, 1)}</strong></td>
-        <td><span class="tag ${tagCls}">${e.signal_label || '💤常态'}</span></td>
-        <td class="num">${fmtNum(e.huijin_ratio_pct, 1)}%</td>
-        <td class="num ${colorCls(e.vs_2025q4_pct)}">${fmtNum(e.vs_2025q4_diff_yi, 1, true)}亿份 (${fmtNum(e.vs_2025q4_pct, 1, true)}%)</td>
-        <td class="num ${colorCls(e.vs_2026q2_pct)}">${fmtNum(e.vs_2026q2_diff_yi, 1, true)}亿份 (${fmtNum(e.vs_2026q2_pct, 1, true)}%)</td>
-        <td style="font-size:11.5px; color:var(--text-muted); font-family:Consolas,monospace;">
-          ${e.fetched_at || '--'} [${e.data_source || 'em'}]
-        </td>
-        <td>
-          <button class="btn btn-outline" style="padding:2px 8px; font-size:11px;" onclick="jumpToEtfHistory('${e.code}')">K线/份额</button>
-        </td>
-      </tr>
-    `;
-  }).join("");
-}
-
-function jumpToEtfHistory(code) {
-  document.getElementById("sel-history-code").value = code;
-  const tabs = document.querySelectorAll(".nav-tab");
-  switchTab("tab-history", tabs[3]);
-}
-
-function copyWatchlistCodes() {
-  if (!G_OVERVIEW) return;
-  const grp = document.getElementById("filter-group").value;
-  const list = G_OVERVIEW.etfs.filter(item => {
-    if (grp === "CORE9") return item.is_core_9 === 1;
-    if (grp !== "ALL") return item.group_name === grp;
-    return true;
-  }).map(i => i.code).join(",");
-  navigator.clipboard.writeText(list);
-  showToast(`📋 已复制 ${list.split(',').length} 只 ETF 代码到剪贴板，可直接粘贴导入同花顺/东方财富自选股！`);
-}
-
-// ============================================================================
-// 触发外部获取新数据 -> 校验 -> 存库 -> 从库重新查询渲染
-// ============================================================================
-async function triggerRealtimeSync(source = "auto") {
-  const btn = document.getElementById("btn-sync-now");
-  btn.disabled = true;
-  btn.textContent = "⏳ 正在获取新数据并校验存库...";
-  try {
-    const resp = await fetch("/api/sync", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({preferred_source: source})
-    });
-    const res = await resp.json();
-    if (res.ok) {
-      await loadOverviewFromDb(true);
-      showToast(`✅ 新数据已存入本地库并完成页面刷新！<br/>获取时间: <b>${res.last_fetch_success_time}</b> | 数据源: ${res.source_used} | 耗时: ${res.duration_ms}ms`);
-    } else {
-      showToast(`⚠️ 外部接口获取异常 (${res.error})，页面继续安全展示本地库最新完好数据`, "#f59e0b");
-    }
-  } catch (e) {
-    showToast(`⚠️ 同步请求异常: ${e}`, "#ff4d4f");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "🔄 立即获取新数据并刷新";
-  }
-}
-
-// ============================================================================
-// 2. 跨期数据对比中心 (Diff Engine)
-// ============================================================================
-function setQuickCompare(d1, d2) {
-  document.getElementById("cmp-start-date").value = d1;
-  if (d2) {
-    document.getElementById("cmp-end-date").value = d2;
-  } else if (G_OVERVIEW && G_OVERVIEW.available_dates && G_OVERVIEW.available_dates.length > 0) {
-    document.getElementById("cmp-end-date").value = G_OVERVIEW.available_dates[0];
-  }
-  runComparison();
-}
-
-function setQuickCompareOffset(offsetDays) {
-  if (!G_OVERVIEW || !G_OVERVIEW.available_dates || G_OVERVIEW.available_dates.length === 0) return;
-  const dates = G_OVERVIEW.available_dates;
-  const endD = dates[0];
-  const startD = dates[Math.min(offsetDays, dates.length - 1)];
-  setQuickCompare(startD, endD);
-}
-
-async function runComparison() {
-  const d1 = document.getElementById("cmp-start-date").value;
-  const d2 = document.getElementById("cmp-end-date").value;
-  const resp = await fetch(`/api/compare?start_date=${encodeURIComponent(d1)}&end_date=${encodeURIComponent(d2)}`);
-  const data = await resp.json();
-  if (!data.ok) return;
-
-  document.getElementById("cmp-start-date").value = data.start_date;
-  document.getElementById("cmp-end-date").value = data.end_date;
-
-  const s = data.summary;
-  document.getElementById("cmp-kpi-grid").innerHTML = `
-    <div class="kpi-card">
-      <div class="kpi-label">对比时间区间 (本地数据库精确对齐)</div>
-      <div class="kpi-val" style="font-size:16px; color:#38bdf8;">${data.start_date} ➔ ${data.end_date}</div>
-      <div class="kpi-sub">剥离价格涨跌，纯看场内份额增减</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">43只国家队ETF 区间份额净增减</div>
-      <div class="kpi-val ${colorCls(s.total_share_diff_yi)}">${fmtNum(s.total_share_diff_yi, 2, true)} <span style="font-size:13px;">亿份</span></div>
-      <div class="kpi-sub">正数=净申购加仓 | 负数=净赎回减仓</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">43只国家队ETF 区间估算净申赎资金</div>
-      <div class="kpi-val ${colorCls(s.total_est_flow_yi)}">${fmtNum(s.total_est_flow_yi, 2, true)} <span style="font-size:13px;">亿元</span></div>
-      <div class="kpi-sub">按 Σ(区间份额增减 × 区间均价) 核算</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">43只国家队ETF 区间场内总规模变动</div>
-      <div class="kpi-val ${colorCls(s.total_cap_diff_yi)}">${fmtNum(s.total_cap_diff_yi, 2, true)} <span style="font-size:13px;">亿元</span></div>
-      <div class="kpi-sub">含份额申赎 + 净值价格波动综合效应</div>
-    </div>
-  `;
-
-  drawCompareBarChart(data.index_agg);
-
-  document.querySelector("#tbl-cmp-index tbody").innerHTML = data.index_agg.map(ag => `
-    <tr>
-      <td><strong>${ag.index_group}</strong></td>
-      <td class="num">${ag.count} 只</td>
-      <td class="num">${fmtNum(ag.start_shares_yi)}</td>
-      <td class="num">${fmtNum(ag.end_shares_yi)}</td>
-      <td class="num ${colorCls(ag.share_diff_yi)}"><strong>${fmtNum(ag.share_diff_yi, 2, true)}</strong></td>
-      <td class="num ${colorCls(ag.share_diff_pct)}">${fmtNum(ag.share_diff_pct, 2, true)}%</td>
-      <td class="num">${fmtNum(ag.start_cap_yi)}</td>
-      <td class="num">${fmtNum(ag.end_cap_yi)}</td>
-      <td class="num ${colorCls(ag.cap_diff_yi)}">${fmtNum(ag.cap_diff_yi, 2, true)}</td>
-      <td class="num ${colorCls(ag.period_est_flow_yi)}"><strong>${fmtNum(ag.period_est_flow_yi, 2, true)}</strong></td>
-      <td class="num">${fmtNum(ag.period_amount_yi)}</td>
-    </tr>
-  `).join("");
-
-  document.querySelector("#tbl-cmp-items tbody").innerHTML = data.items.map(it => `
-    <tr>
-      <td><strong>${it.code}</strong></td>
-      <td><strong>${it.name}</strong></td>
-      <td>${it.index_group}</td>
-      <td>${it.start_date}</td>
-      <td>${it.end_date}</td>
-      <td class="num">${fmtNum(it.start_price, 3)}</td>
-      <td class="num">${fmtNum(it.end_price, 3)}</td>
-      <td class="num ${colorCls(it.price_chg_pct)}">${fmtNum(it.price_chg_pct, 2, true)}%</td>
-      <td class="num">${fmtNum(it.start_shares_yi)}</td>
-      <td class="num">${fmtNum(it.end_shares_yi)}</td>
-      <td class="num ${colorCls(it.share_diff_yi)}"><strong>${fmtNum(it.share_diff_yi, 2, true)}</strong></td>
-      <td class="num ${colorCls(it.share_diff_pct)}"><strong>${fmtNum(it.share_diff_pct, 2, true)}%</strong></td>
-      <td class="num ${colorCls(it.period_est_flow_yi)}"><strong>${fmtNum(it.period_est_flow_yi, 2, true)}</strong></td>
-      <td class="num">${fmtNum(it.huijin_ratio_pct, 1)}%</td>
-    </tr>
-  `).join("");
-}
-
-function drawCompareBarChart(indexAgg) {
-  const canvas = document.getElementById("canvas-compare-bar");
-  const ctx = canvas.getContext("2d");
-  const dpr = window.devicePixelRatio || 1;
-  const w = canvas.clientWidth || 1100;
-  const h = 220;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, w, h);
-
-  if (!indexAgg || indexAgg.length === 0) return;
-  const maxVal = Math.max(10, ...indexAgg.map(i => Math.abs(i.period_est_flow_yi)));
-  const midY = h / 2;
-  const barAreaW = (w - 80) / indexAgg.length;
-
-  // 零轴线
-  ctx.strokeStyle = "#334155";
-  ctx.beginPath();
-  ctx.moveTo(40, midY);
-  ctx.lineTo(w - 20, midY);
-  ctx.stroke();
-
-  indexAgg.forEach((item, idx) => {
-    const val = item.period_est_flow_yi;
-    const barH = (Math.abs(val) / maxVal) * (midY - 38);
-    const x = 50 + idx * barAreaW + barAreaW * 0.18;
-    const bw = barAreaW * 0.64;
-    const y = val >= 0 ? (midY - barH) : midY;
-
-    ctx.fillStyle = val >= 0 ? "#ff4d4f" : "#00e676";
-    ctx.fillRect(x, y, bw, Math.max(2, barH));
-
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "bold 11.5px Consolas, Microsoft YaHei";
-    ctx.textAlign = "center";
-    const valText = (val > 0 ? "+" : "") + val.toFixed(1) + "亿";
-    ctx.fillText(valText, x + bw / 2, val >= 0 ? (y - 6) : (y + barH + 14));
-
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "12px Microsoft YaHei";
-    ctx.fillText(item.index_group, x + bw / 2, h - 8);
-  });
-}
-
-// ============================================================================
-// 3. 单只 ETF 历史回溯 & 价格K线与份额申赎双轴对齐图
-// ============================================================================
-async function loadEtfHistory() {
-  const code = document.getElementById("sel-history-code").value || "510300";
-  const limit = document.getElementById("sel-history-limit").value || "260";
-  const resp = await fetch(`/api/etf_history?code=${encodeURIComponent(code)}&limit=${limit}`);
-  const data = await resp.json();
-  if (!data.ok) return;
-
-  const info = data.info;
-  const his = data.history;
-  document.getElementById("history-etf-banner").innerHTML = `
-    <strong>${info.code} - ${info.name}</strong> | 归属梯队: <span style="color:#38bdf8;">${info.group_name}</span> |
-    持仓主体: <span style="color:#fbbf24;">${info.holder_type}</span> |
-    2025年末总份额: <b>${info.shares_2025q4}亿份</b> (其中汇金持有 <b>${info.huijin_2025q4}亿份 / ${info.huijin_ratio_pct}%</b>) |
-    2026.6末总份额: <b>${info.shares_2026q2}亿份</b> |
-    备注: <span style="color:#94a3b8;">${info.note}</span>
-  `;
-
-  drawHistoryDualChart(his);
-
-  const reversed = [...his].reverse();
-  document.querySelector("#tbl-etf-history tbody").innerHTML = reversed.map(r => `
-    <tr>
-      <td><strong>${r.trade_date}</strong></td>
-      <td class="num">${fmtNum(r.open, 3)}</td>
-      <td class="num"><strong>${fmtNum(r.close, 3)}</strong></td>
-      <td class="num">${fmtNum(r.high, 3)}</td>
-      <td class="num">${fmtNum(r.low, 3)}</td>
-      <td class="num ${colorCls(r.pct_chg)}">${fmtNum(r.pct_chg, 2, true)}%</td>
-      <td class="num">${fmtNum(r.amount_yi)}</td>
-      <td class="num">${fmtNum(r.vol_ratio)}</td>
-      <td class="num"><strong>${fmtNum(r.total_shares_yi)}</strong></td>
-      <td class="num">${fmtNum(r.total_mkt_cap_yi)}</td>
-      <td class="num ${colorCls(r.share_change_yi)}">${fmtNum(r.share_change_yi, 2, true)}</td>
-      <td class="num ${colorCls(r.est_flow_yi)}"><strong>${fmtNum(r.est_flow_yi, 2, true)}</strong></td>
-      <td class="num">${fmtNum(r.signal_score, 1)}</td>
-      <td>${r.signal_label}</td>
-      <td style="font-size:11px; color:var(--text-muted);">${r.data_source} (${r.quality_status})</td>
-      <td style="font-size:11px; color:var(--text-muted); font-family:Consolas,monospace;">${r.fetched_at}</td>
-    </tr>
-  `).join("");
-}
-
-function drawHistoryDualChart(his) {
-  const canvas = document.getElementById("canvas-history-chart");
-  const ctx = canvas.getContext("2d");
-  const dpr = window.devicePixelRatio || 1;
-  const w = canvas.clientWidth || 1100;
-  const h = 340;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, w, h);
-
-  if (!his || his.length < 2) return;
-  const padL = 60, padR = 65, topH = 200, botTop = 225, botH = 90;
-  const plotW = w - padL - padR;
-
-  const prices = his.map(r => r.close);
-  const shares = his.map(r => r.total_shares_yi);
-  const flows = his.map(r => r.est_flow_yi);
-
-  const minP = Math.min(...prices) * 0.99;
-  const maxP = Math.max(...prices) * 1.01;
-  const minS = Math.min(...shares) * 0.95;
-  const maxS = Math.max(...shares) * 1.05;
-  const maxF = Math.max(1, ...flows.map(v => Math.abs(v)));
-
-  // 网格与图例
-  ctx.strokeStyle = "#1e293b";
-  ctx.strokeRect(padL, 15, plotW, topH);
-  ctx.strokeRect(padL, botTop, plotW, botH);
-
-  ctx.fillStyle = "#38bdf8";
-  ctx.font = "bold 12px Microsoft YaHei";
-  ctx.fillText("━ 收盘价走势 (左轴)", padL + 10, 32);
-  ctx.fillStyle = "#fbbf24";
-  ctx.fillText("━ 场内总份额(亿份, 右轴)", padL + 150, 32);
-  ctx.fillStyle = "#94a3b8";
-  ctx.fillText("▼ 每日估算申赎净流入 (亿元，红买绿赎)", padL + 10, botTop + 16);
-
-  // 画场内总份额曲线 (金色)
-  ctx.strokeStyle = "#fbbf24";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  his.forEach((r, i) => {
-    const x = padL + (i / (his.length - 1)) * plotW;
-    const y = 15 + topH - ((r.total_shares_yi - minS) / Math.max(0.01, maxS - minS)) * (topH - 25);
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
-
-  // 画收盘价曲线 (亮蓝)
-  ctx.strokeStyle = "#38bdf8";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  his.forEach((r, i) => {
-    const x = padL + (i / (his.length - 1)) * plotW;
-    const y = 15 + topH - ((r.close - minP) / Math.max(0.001, maxP - minP)) * (topH - 25);
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
-
-  // 画底部申赎资金柱状图
-  const midBotY = botTop + botH / 2;
-  ctx.strokeStyle = "#334155";
-  ctx.beginPath();
-  ctx.moveTo(padL, midBotY);
-  ctx.lineTo(padL + plotW, midBotY);
-  ctx.stroke();
-
-  const bw = Math.max(2, plotW / his.length * 0.65);
-  his.forEach((r, i) => {
-    const x = padL + (i / (his.length - 1)) * plotW - bw / 2;
-    const bh = (Math.abs(r.est_flow_yi) / maxF) * (botH / 2 - 8);
-    ctx.fillStyle = r.est_flow_yi >= 0 ? "#ff4d4f" : "#00e676";
-    ctx.fillRect(x, r.est_flow_yi >= 0 ? (midBotY - bh) : midBotY, bw, Math.max(1.5, bh));
-  });
-
-  // 左右轴刻度与日期
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "11px Consolas";
-  ctx.textAlign = "right";
-  ctx.fillText(maxP.toFixed(2), padL - 6, 26);
-  ctx.fillText(minP.toFixed(2), padL - 6, 15 + topH);
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#fbbf24";
-  ctx.fillText(maxS.toFixed(0) + "亿份", padL + plotW + 6, 26);
-  ctx.fillText(minS.toFixed(0) + "亿份", padL + plotW + 6, 15 + topH);
-
-  ctx.fillStyle = "#94a3b8";
-  ctx.textAlign = "center";
-  const step = Math.max(1, Math.floor(his.length / 6));
-  for (let i = 0; i < his.length; i += step) {
-    const x = padL + (i / (his.length - 1)) * plotW;
-    ctx.fillText(his[i].trade_date, x, h - 6);
-  }
-}
-
-// ============================================================================
-// 4. 全梯队季度底牌与股东检索词典
-// ============================================================================
-async function loadQuarterlyMatrix() {
-  const resp = await fetch("/api/quarterly_matrix");
-  const data = await resp.json();
-  if (!data.ok) return;
-
-  document.querySelector("#tbl-quarterly-matrix tbody").innerHTML = data.rows.map(r => `
-    <tr>
-      <td><strong style="color:#38bdf8;">${r.tier}</strong></td>
-      <td><strong>${r.institution}</strong></td>
-      <td class="wrap-text">${r.scale_2025q4}</td>
-      <td class="wrap-text">${r.scale_2026q2}</td>
-      <td class="wrap-text"><strong style="color:#fbbf24;">${r.scale_2026q3}</strong></td>
-      <td class="wrap-text"><strong style="color:#ff7875;">${r.q3_net_flow}</strong></td>
-      <td class="wrap-text">${r.core_targets}</td>
-      <td class="wrap-text" style="color:var(--text-muted);">${r.strategy_style}</td>
-      <td class="wrap-text">
-        <button class="btn btn-outline" style="font-size:11px; padding:3px 8px;" onclick="navigator.clipboard.writeText('${r.search_keywords}');showToast('已复制标准股东检索词！')">
-          📋 复制股东检索名
-        </button>
-        <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">${r.search_keywords}</div>
-      </td>
-    </tr>
-  `).join("");
-}
-
-// ============================================================================
-// 5. 数据质量审计与异常重抓中心
-// ============================================================================
-async function loadAuditStatus() {
-  const resp = await fetch("/api/audit/status");
-  const data = await resp.json();
-  if (!data.ok) return;
-
-  const st = data.db_stats;
-  document.getElementById("audit-kpi-grid").innerHTML = `
-    <div class="kpi-card">
-      <div class="kpi-label">本地 SQLite 数据库总记录数</div>
-      <div class="kpi-val">${st.total_rows || 0} <span style="font-size:13px;">条</span></div>
-      <div class="kpi-sub">数据库体积: ${st.db_size_kb} KB (WAL高可用模式)</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">历史时间序列覆盖跨度</div>
-      <div class="kpi-val" style="font-size:15px; color:#38bdf8;">${st.min_date || '--'} ➔ ${st.max_date || '--'}</div>
-      <div class="kpi-sub">覆盖 ${st.etf_cnt || 0} 只国家队核心 ETF</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">三重校验通过记录 (VALID)</div>
-      <div class="kpi-val down">${st.valid_rows || 0} <span style="font-size:13px;">条</span></div>
-      <div class="kpi-sub">人工校准锁定记录: ${st.locked_rows || 0} 条</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">可用每日自动快照备份数</div>
-      <div class="kpi-val">${(data.backups || []).length} <span style="font-size:13px;">份</span></div>
-      <div class="kpi-sub">支持1秒回滚恢复</div>
-    </div>
-  `;
-
-  // 备份下拉列表
-  const selBak = document.getElementById("sel-backup-file");
-  selBak.innerHTML = (data.backups || []).map(b =>
-    `<option value="${b.filename}">${b.filename} (${b.size_kb}KB | ${b.created_at})</option>`
-  ).join("");
-
-  // 同步日志表
-  document.querySelector("#tbl-sync-logs tbody").innerHTML = (data.sync_logs || []).map(l => `
-    <tr>
-      <td>#${l.id}</td>
-      <td style="font-family:Consolas,monospace;">${l.finished_at}</td>
-      <td>${l.sync_type}</td>
-      <td>${l.source_used}</td>
-      <td><span class="tag ${l.status === 'SUCCESS' ? 'tag-warn' : 'tag-fire'}">${l.status}</span></td>
-      <td class="num">${l.success_count} / ${l.warn_count} / ${l.error_count}</td>
-      <td class="num">${l.duration_ms}</td>
-      <td>${l.message}</td>
-    </tr>
-  `).join("");
-
-  // 审计台账表
-  document.querySelector("#tbl-audit-logs tbody").innerHTML = (data.audit_logs || []).map(a => `
-    <tr>
-      <td style="font-family:Consolas,monospace;">${a.audit_time}</td>
-      <td><strong>${a.code}</strong></td>
-      <td>${a.trade_date || '--'}</td>
-      <td>${a.audit_type}</td>
-      <td><span class="tag ${a.severity === 'ERROR' ? 'tag-fire' : 'tag-calm'}">${a.severity}</span></td>
-      <td>${a.primary_val || ''} ${a.backup_val ? (' vs ' + a.backup_val) : ''}</td>
-      <td class="wrap-text">${a.detail}</td>
-    </tr>
-  `).join("");
-}
-
-async function executeRefetch() {
-  const codes = document.getElementById("refetch-codes").value.trim();
-  const scope = document.getElementById("refetch-scope").value;
-  const source = document.getElementById("refetch-source").value;
-  const overwrite = document.getElementById("refetch-overwrite").checked;
-
-  showToast("⏳ 正在按指定条件重新从接口获取数据并校验写入本地数据库...");
-  const resp = await fetch("/api/audit/refetch", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({codes, scope, preferred_source: source, overwrite_manual: overwrite})
-  });
-  const res = await resp.json();
-  if (res.ok) {
-    await loadOverviewFromDb(true);
-    await loadAuditStatus();
-    showToast(`✅ 重新获取并存库完成！最新数据获取时间已更新为: <b>${res.last_fetch_success_time}</b>`);
-  } else {
-    showToast(`❌ 重新获取失败: ${res.error || '请查看同步日志'}`, "#ff4d4f");
-  }
-}
-
-async function executeCrossCheck() {
-  const btn = document.getElementById("btn-cross-check");
-  btn.disabled = true;
-  btn.textContent = "⏳ 正在并发拉取东方财富与腾讯财经进行双源对账...";
-  try {
-    const resp = await fetch("/api/audit/cross_check", {method: "POST"});
-    const res = await resp.json();
-    if (!res.ok) return;
-
-    document.getElementById("cross-check-summary").innerHTML =
-      `对账完成时间: <b>${res.checked_at}</b> (耗时 ${res.duration_ms}ms) | 东财状态: ${res.em_status} | 腾讯状态: ${res.tx_status} | 偏差告警: <b>${res.warn_count}</b> 只`;
-
-    document.getElementById("box-cross-check-result").style.display = "block";
-    document.querySelector("#tbl-cross-check tbody").innerHTML = res.comparisons.map(c => {
-      const exUrl = c.code.startswith && c.code.startsWith("5")
-        ? `https://www.sse.com.cn/assortment/fund/etf/list/scale/`
-        : `https://fund.szse.cn/marketdata/fundslist/index.html`;
-      const f10Url = `https://fundf10.eastmoney.com/gmbd_${c.code}.html`;
-      return `
-        <tr>
-          <td><strong>${c.code}</strong></td>
-          <td>${c.name}</td>
-          <td class="num">${fmtNum(c.em_price, 3)}</td>
-          <td class="num">${fmtNum(c.tx_price, 3)}</td>
-          <td class="num ${c.price_diff_pct > 0.2 ? 'up' : ''}">${fmtNum(c.price_diff_pct, 3)}%</td>
-          <td class="num">${fmtNum(c.em_shares_yi)}</td>
-          <td class="num">${fmtNum(c.tx_shares_yi)}</td>
-          <td class="num ${c.share_diff_pct > 1.5 ? 'up' : ''}">${fmtNum(c.share_diff_pct, 2)}%</td>
-          <td class="num">${fmtNum(c.em_amount_yi)}</td>
-          <td class="num">${fmtNum(c.tx_amount_yi)}</td>
-          <td><span class="tag ${c.status === 'MATCH' ? 'tag-warn' : 'tag-fire'}">${c.note}</span></td>
-          <td>
-            <a href="${f10Url}" target="_blank" style="color:#38bdf8; margin-right:8px;">官方规模F10</a>
-            <a href="https://quote.eastmoney.com/${c.code.startsWith('5')?'sh':'sz'}${c.code}.html" target="_blank" style="color:#fbbf24;">行情页</a>
-          </td>
-        </tr>
-      `;
-    }).join("");
-    await loadAuditStatus();
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "⚡ 立即运行 43 只 ETF 双源实时逐项对账";
-  }
-}
-
-async function executeManualFix() {
-  const code = document.getElementById("fix-code").value.trim();
-  const trade_date = document.getElementById("fix-date").value;
-  const total_shares_yi = Number(document.getElementById("fix-shares").value || 0);
-  const close = Number(document.getElementById("fix-price").value || 0);
-  const resp = await fetch("/api/audit/manual_fix", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({code, trade_date, total_shares_yi, close})
-  });
-  const res = await resp.json();
-  if (res.ok) {
-    showToast("🔒 " + res.message);
-    await loadOverviewFromDb(true);
-    await loadAuditStatus();
-  } else {
-    showToast("❌ " + res.error, "#ff4d4f");
-  }
-}
-
-async function createSnapshotNow() {
-  const resp = await fetch("/api/audit/backup", {method: "POST"});
-  const res = await resp.json();
-  if (res.ok) {
-    showToast("📦 已创建数据库备份快照: " + res.filename);
-    await loadAuditStatus();
-  }
-}
-
-async function executeRollback() {
-  const filename = document.getElementById("sel-backup-file").value;
-  if (!filename) return;
-  const resp = await fetch("/api/audit/rollback", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({filename})
-  });
-  const res = await resp.json();
-  if (res.ok) {
-    showToast("⏪ " + res.message);
-    await loadOverviewFromDb(true);
-    await loadAuditStatus();
-  }
-}
-
-// ============================================================================
-// 数据库版本心跳监听：当后台有新数据落库时，自动从库内拉取最新数据刷新页面
-// ============================================================================
-setInterval(async () => {
-  if (!document.getElementById("chk-auto-refresh").checked) return;
-  try {
-    const resp = await fetch("/api/heartbeat");
-    const data = await resp.json();
-    if (data.ok && data.meta) {
-      const newVer = Number(data.meta.data_version || 1);
-      if (G_CURRENT_VERSION > 0 && newVer > G_CURRENT_VERSION) {
-        await loadOverviewFromDb(true);
-        showToast(`⚡ 检测到数据库有新数据入库 (版本 #${newVer})，页面已自动刷新！<br/>最新获取时间: ${data.meta.last_fetch_success_time}`);
-      }
-    }
-  } catch (e) {}
-}, 8000);
-
-window.addEventListener("DOMContentLoaded", () => {
-  loadOverviewFromDb(false);
-  loadVisualBrief("20", "", false, "20d");
-});
-</script>
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/app.js"></script>
 </body>
 </html>
